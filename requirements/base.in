@@ -1,1 +1,1 @@
-torch==2.2.1 # Updating this requires changes to the Makefiles as well
+torch==2.3.1 # Updating this requires changes to the Makefiles as well
