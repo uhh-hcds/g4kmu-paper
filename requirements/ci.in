@@ -1,0 +1,7 @@
+ruff
+black
+isort
+mypy
+pytest
+pytest-cov
+pytest-mock
