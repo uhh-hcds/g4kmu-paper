@@ -1,6 +1,6 @@
 """Example module."""
 
+import torch
 
-def dummy_function(x: int) -> int:
-    """Increment `x` by one."""
-    return x + 1
+print(torch.backends.cuda.is_built())
+print(torch.__version__)

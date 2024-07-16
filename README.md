@@ -5,9 +5,9 @@ you have a virtual environment with the correct Python version set up,
 for instance:
 
 ```
-git clone git@git.dida.do:dida/g4k.git
-cd g4k
-python3.10 -m venv --prompt g4k .venv
+git clone git@git.dida.do:dida/genial4kmu.git
+cd genial4kmu
+/media/NAS/applications/bin/python3.12 -m venv --prompt g4k .venv
 source .venv/bin/activate
 ```
 
@@ -15,6 +15,7 @@ Once you activated your python environment, you can install all
 necessary dependencies with
 
 ```
+pip install --upgrade pip
 make -B venv
 ```
 
