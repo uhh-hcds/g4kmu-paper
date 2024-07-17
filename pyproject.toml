@@ -38,8 +38,8 @@ profile = "black"
 
 [tool.ruff]
 line-length = 100
-select = ["E", "F", "W", "I", "D", "A", "N", "B", "SIM", "C4", "TID"]
-ignore = [
+lint.select = ["E", "F", "W", "I", "D", "A", "N", "B", "SIM", "C4", "TID"]
+lint.ignore = [
     "E741", # Ambiguous variable name
     "D213", # Multi-line docstring summary should start at the second line
     "D105", # Missing docstring in magic method
@@ -54,7 +54,7 @@ ignore = [
     "B905", # `zip()` without an explicit `strict=` parameter
 ]
 
-[tool.ruff.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 "test_*.py" = ["D", "E402"]
 "__init__.py" = ["D"]
 "notebooks/*.py" = [
@@ -64,7 +64,7 @@ ignore = [
     "I", # Allow unordered imports
 ]
 
-[tool.ruff.flake8-tidy-imports]
+[tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
 [tool.jupytext]

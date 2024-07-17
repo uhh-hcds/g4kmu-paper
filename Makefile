@@ -58,7 +58,7 @@ format: venv
 	black g4k tests
 
 lint: venv
-	ruff g4k tests
+	ruff check g4k tests
 	mypy g4k tests
 
 tests: venv
