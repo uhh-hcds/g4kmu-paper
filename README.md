@@ -7,6 +7,11 @@ for instance:
 ```
 git clone git@git.dida.do:dida/genial4kmu.git
 cd genial4kmu
+(
+    WARNING: the Python 3.12 on NAS has some issues. Left here as long term solution.
+    Quick fix: install your own Python 3.12 and use this to replace the next line:
+    ~/your_own/bin/python3.12 -m venv --prompt g4k .venv
+)
 /media/NAS/applications/bin/python3.12 -m venv --prompt g4k .venv
 source .venv/bin/activate
 ```

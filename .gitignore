@@ -10,6 +10,7 @@
 !.dvc/config
 !.gitattributes
 !.gitignore
+!.gitlab-ci.yml
 
 # User-specific package list
 requirements/extra.txt
