@@ -54,11 +54,12 @@ endif
 	@touch $(VIRTUAL_ENV)/timestamp
 
 format: venv
-	isort g4k tests
-	black g4k tests
+	isort g4k tests notebooks
+	black g4k tests notebooks
 
 lint: venv
-	ruff check g4k tests
+	ruff check g4k tests notebooks
+	# we don't check the typing in the notebooks
 	mypy g4k tests
 
 tests: venv
