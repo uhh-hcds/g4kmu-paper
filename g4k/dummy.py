@@ -1,4 +1,4 @@
-"""Example module."""
+"""Example module with torch."""
 
 import torch
 

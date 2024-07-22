@@ -1,5 +1,11 @@
 jupyterlab
+notebook
 jupytext
 matplotlib
 tensorboard
 pip-licenses
+pdfminer.six
+pdf2image
+nbconvert[webpdf]
+unstructured[all-docs]
+gmft
