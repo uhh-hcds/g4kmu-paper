@@ -8,7 +8,9 @@
 ##                scratch, updating all packages unless pinned in the
 ##                .in files.
 ifneq ($(shell uname),Linux)
-$(error Please use a Linux machine to build the requirements)
+ifneq ($(shell uname),Darwin)
+$(error Please use a Linux or macOS machine to build the requirements)
+endif
 endif
 
 # Generate a set of .txt requirements for each of these platforms
