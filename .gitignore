@@ -22,3 +22,9 @@ requirements/extra.txt
 __pycache__/
 *.py[cod]
 *.so
+
+# Logs
+*.log
+
+## Data folder
+data/

@@ -10,3 +10,5 @@ llama-index-embeddings-text-embeddings-inference
 llama-index-llms-together
 llama-index-packs-raptor
 llama-index-vector-stores-qdrant
+colorlog
+types-requests
