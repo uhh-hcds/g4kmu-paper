@@ -1,3 +1,5 @@
+"""Logging module to log messages to the console and a log file."""
+
 import logging
 import os
 from pathlib import Path
@@ -53,14 +55,22 @@ class Logger:
         os.makedirs(dir_name, exist_ok=True)
         return dir_name
 
+    def debug(self, message: str, *args: Any) -> None:
+        """Logs a debug message."""
+        self.logger.debug(message, *args)
+
     def info(self, message: str, *args: Any) -> None:
         """Logs an info message."""
         self.logger.info(message, *args)
+
+    def warning(self, message: str, *args: Any) -> None:
+        """Logs a warning message."""
+        self.logger.warning(message, *args)
 
     def error(self, message: str, *args: Any) -> None:
         """Logs an error message."""
         self.logger.error(message, *args)
 
-    def debug(self, message: str, *args: Any) -> None:
-        """Logs a debug message."""
-        self.logger.debug(message, *args)
+    def critical(self, message: str, *args: Any) -> None:
+        """Logs a critical message."""
+        self.logger.critical(message, *args)

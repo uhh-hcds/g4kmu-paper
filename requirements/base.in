@@ -12,3 +12,6 @@ llama-index-packs-raptor
 llama-index-vector-stores-qdrant
 colorlog
 types-requests
+PyYAML
+types-PyYAML
+uv

@@ -32,6 +32,7 @@ disallow_untyped_defs = true
 [tool.pytest.ini_options]
 testpaths = "tests"
 addopts = "-v -ra --cov=g4k"
+pythonpath = ["."]
 
 [tool.isort]
 profile = "black"
