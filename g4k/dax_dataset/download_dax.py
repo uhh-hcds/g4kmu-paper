@@ -2,7 +2,6 @@
 
 import argparse
 import concurrent.futures
-import json
 import os
 import random
 import re
@@ -14,7 +13,8 @@ import requests
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 
-from shared.logging import Logger
+from shared.file_manager import FileManager
+from shared.logger import Logger
 
 
 def get_links(url: str) -> pd.DataFrame:
@@ -150,9 +150,8 @@ def save_df(
 def save_json_lines(df: pd.DataFrame, file_name: str) -> None:
     """Saves a DataFrame to a JSON Lines file."""
     reformatted_json = df.to_dict(orient="records")
-    with open(file_name, "w") as output_file:
-        for record in reformatted_json:
-            output_file.write(json.dumps(record) + "\n")
+    file_manager = FileManager(file_name)
+    file_manager.dump_jsonlines(reformatted_json)
 
 
 if __name__ == "__main__":
