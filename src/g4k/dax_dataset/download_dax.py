@@ -13,8 +13,8 @@ import requests
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 
-from shared.file_manager import FileManager
-from shared.logger import Logger
+from g4k.shared.file_manager import FileManager
+from g4k.shared.logger import Logger
 
 
 def get_links(url: str) -> pd.DataFrame:
@@ -25,7 +25,9 @@ def get_links(url: str) -> pd.DataFrame:
     list_table = table_data_text(table)
     df = pd.DataFrame(list_table[1:], columns=list_table[0])
 
-    df["links"] = [a.get("href") for a in table.find_all("a", href=re.compile("^https?://www.boe"))]
+    df["links"] = [
+        a.get("href") for a in table.find_all("a", href=re.compile("^https?://www.boe"))
+    ]
     return df
 
 
@@ -37,7 +39,9 @@ def table_data_text(table: Tag) -> list[list[str]]:
     column values. The function can handle a single <th> (table header) in the first row.
     """
 
-    def row_get_data_text(tr: Tag, col_tag: str = "td") -> list[str]:  # td (data) or th (header)
+    def row_get_data_text(
+        tr: Tag, col_tag: str = "td"
+    ) -> list[str]:  # td (data) or th (header)
         return [td.get_text(strip=True) for td in tr.find_all(col_tag)]
 
     rows = []
@@ -183,4 +187,6 @@ if __name__ == "__main__":
     company_data = format_df(company_data)
     logger.info("Saving data to CSV and JSON Lines files")
     save_df(company_data, args.output_folder, args.file_name + ".csv")
-    save_json_lines(company_data, os.path.join(args.output_folder, args.file_name + ".jsonl"))
+    save_json_lines(
+        company_data, os.path.join(args.output_folder, args.file_name + ".jsonl")
+    )

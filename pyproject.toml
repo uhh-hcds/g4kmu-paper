@@ -1,19 +1,74 @@
 [project]
 name = "g4k"
-authors = [
-  { name="dida Datenschmiede GmbH", email="info@dida.do" },
-]
-description = "PLEASE ADD A DESCRIPTION"
+version = "0.1.0"
+description = "Genial4KMU"
 readme = "README.md"
-requires-python = "~=3.12"
-dynamic = ["version"]
+requires-python = ">= 3.12"
+authors = [{ name = "dida Datenschmiede GmbH", email = "info@dida.do" }]
+dependencies = [
+    "colorlog",
+    "gmft",
+    "grandalf",
+    "httpx",
+    "langchain-community",
+    "langchain-core==0.2.32",
+    "langchain-openai",
+    "langchain==0.2.14",
+    "llama-index",
+    "llama-index-embeddings-huggingface",
+    "llama-index-embeddings-text-embeddings-inference",
+    "llama-index-llms-together",
+    "llama-index-packs-raptor",
+    "llama-index-vector-stores-qdrant",
+    "pdf2image>=1.17.0",
+    "pdfminer-six==20231228",
+    "pdfminer-six==20231228",
+    "pdfplumber>=0.11.2",
+    "pycryptodome>=3.20.0",
+    "PyYAML",
+    "tomlkit>=0.13.0",
+    "transformers",
+    "typer>=0.12.4",
+    "types-PyYAML",
+    "types-requests",
+    "tqdm==4.66.4",
+    "unstructured[all-docs]>=0.14.10",
+    "uv",
+    "torch==2.3.1+cu121",
+]
+
+[cereals.cpu]
+dependencies = ["torch==2.3.1+cpu"]
+extra_index_urls = ["https://download.pytorch.org/whl/cpu"]
+[cereals.cu121]
+dependencies = ["torch==2.3.1+cu121"]
+extra_index_urls = ["https://download.pytorch.org/whl/cu121"]
+
+[project.optional-dependencies]
+dev= [
+    "jupyterlab>=4.0",
+    "jupytext>=1.16.3",
+    "notebook>=7.0",
+    "matplotlib>=3.9.1",
+    "tensorboard>=2.17.0",
+    "pip-licenses>=4.5.1",
+    "nbconvert[webpdf]>=7.16.4",
+]
+ci = [
+    "ruff",
+    "isort",
+    "mypy",
+    "pytest",
+    "pytest-cov>=5.0.0",
+    "pytest-mock",
+]
 
 [build-system]
 requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["g4k*"]
+include = ["src/g4k*"]
 
 [tool.mypy]
 # Uncomment the following if you use Pydantic in the project
@@ -30,7 +85,7 @@ module = "g4k.*"
 disallow_untyped_defs = true
 
 [tool.pytest.ini_options]
-testpaths = "tests"
+testpaths = "src/tests"
 addopts = "-v -ra --cov=g4k"
 pythonpath = ["."]
 
@@ -54,11 +109,13 @@ lint.ignore = [
     "B008", # Do not perform function calls in argument defaults
     "B905", # `zip()` without an explicit `strict=` parameter
 ]
+lint.exclude = ["*.ipynb"]  # TODO: do we really want this?
+
 
 [tool.ruff.lint.per-file-ignores]
 "test_*.py" = ["D", "E402"]
 "__init__.py" = ["D"]
-"notebooks/*.py" = [
+"src/notebooks/*.py" = [
     "D",    # Make docstrings entirely optional
     "E402", # Module level import not at top of file
     "SIM115", # Use context handler for opening files
