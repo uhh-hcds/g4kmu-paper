@@ -21,51 +21,54 @@ $(error "This Makefile needs to be run inside a virtual environment")
 endif
 endif
 
-# The list of requirements/*.txt files to install in the venv. If you
-# have a requirements/extra.txt, it is always installed.
-REQUIREMENTS ?= base ci dev
-
 # Select a CUDA version. This influences the package index used to
 # fetch binary wheels for PyTorch and related packages. When updating
 # those packages, you may need to adjust this line.
 CUDA_VERSION := $(if $(shell nvidia-smi --list-gpus 2> /dev/null),cu121,cpu)
 
-# Choose the right PyTorch version. Generally, you need to pick a
-# PyTorch version compatible with the CUDA version available in your
-# system. On a CPU-only machine, installing the CPU version of PyTorch
-# saves saves some bandwidth and disk space. If you need additional
-# GPU-enabled packages which provide their own repository of
-# precompiled wheels, you will need to extend the line below
-# accordingly.
-export PIP_EXTRA_INDEX_URL += https://download.pytorch.org/whl/$(CUDA_VERSION)
+# select which requirements file to use
+ifdef CI
+REQUIREMENTS :=requirements-ci.lock
+else
+REQUIREMENTS :=requirements-all.lock
+endif
 
 help:
 	@sed -nE 's/^## ?//p' $(MAKEFILE_LIST)
 
 venv: $(VIRTUAL_ENV)/timestamp
 
-$(VIRTUAL_ENV)/timestamp: requirements/$(CUDA_VERSION)/*.txt
-	pip install -q pip==24.0 pip-tools==7.4.0
-	pip-sync $(foreach f,$(REQUIREMENTS),requirements/$(CUDA_VERSION)/$f.txt)
-ifneq ($(wildcard requirements/extra.txt),)
-	pip install -r requirements/extra.txt
-endif
-	pip install -e .
+$(VIRTUAL_ENV)/timestamp:
+	pip install -q pip==24.0 pip-tools==7.4.0 uv==0.3.0
+	# this installs all the dependencies as given in the lockfile
+	echo "use $(REQUIREMENTS)"
+	uv pip sync requirements/$(CUDA_VERSION)/$(REQUIREMENTS) --index-strategy unsafe-first-match
+	# this sets the correct dependencies in pyproject.toml for the current platform
+	python cereals.py set_platform $(CUDA_VERSION)
+	# before installing the package itself, so the dependencies match what was installed
+	# via the lockfile
+	uv pip install -e .
 	@touch $(VIRTUAL_ENV)/timestamp
 
 format: venv
-	isort g4k tests notebooks
-	black g4k tests notebooks
+	isort src/g4k src/tests src/notebooks
+	black src/g4k src/tests src/notebooks
 
 lint: venv
-	ruff check g4k tests notebooks
+	ruff check src/g4k src/tests src/notebooks
 	# we don't check the typing in the notebooks
-	mypy g4k tests
+	mypy src/g4k src/tests
 
 tests: venv
-	pytest -m '$(MARK)'
+	pytest
 
 licenses: venv
 	pip-licenses --from=mixed --order=license --summary
+
+requirements:
+	python cereals.py lock
+
+requirements-update:
+	python cereals.py lock --upgrade
 
 .PHONY: help venv format lint tests licenses

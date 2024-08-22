@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
-from shared.logger import Logger
+from g4k.shared.logger import Logger
 
 
 class TestLogger(unittest.TestCase):
@@ -10,7 +10,7 @@ class TestLogger(unittest.TestCase):
         self.log_file = "test.log"
         self.mock_logger = MagicMock()
         self.mock_get_logger = patch(
-            "shared.logger.logging.getLogger", autospec=True
+            "g4k.shared.logger.logging.getLogger", autospec=True
         ).start()
         self.mock_get_logger.return_value = self.mock_logger
         self.logger = Logger(self.log_file)

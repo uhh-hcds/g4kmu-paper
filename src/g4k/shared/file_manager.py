@@ -82,7 +82,9 @@ class FileManager:
         lines = self.read().strip().splitlines()
         return [json.loads(line) for line in lines]
 
-    def dump_jsonlines(self, data: list[dict[str, Any]], ensure_ascii: bool = False) -> None:
+    def dump_jsonlines(
+        self, data: list[dict[str, Any]], ensure_ascii: bool = False
+    ) -> None:
         """Dump data to a JSON lines file.
 
         Args:

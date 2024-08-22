@@ -5,24 +5,24 @@ from unittest.mock import mock_open, patch
 
 import yaml
 
-from shared.file_manager import FileManager
+from g4k.shared.file_manager import FileManager
 
 
 class TestFileManager(unittest.TestCase):
-    @patch("shared.file_manager.Path.mkdir")
+    @patch("g4k.shared.file_manager.Path.mkdir")
     def setUp(self, mock_mkdir):
         self.filepath = Path("/fake/path/to/file.txt")
         self.file_manager = FileManager(self.filepath)
         mock_mkdir.assert_called_once()
 
-    @patch("shared.file_manager.Path.unlink")
-    @patch("shared.file_manager.Path.exists", return_value=True)
+    @patch("g4k.shared.file_manager.Path.unlink")
+    @patch("g4k.shared.file_manager.Path.exists", return_value=True)
     def test_delete_file(self, mock_exists, mock_unlink):
         self.file_manager.delete()
         mock_exists.assert_called_once()
         mock_unlink.assert_called_once()
 
-    @patch("shared.file_manager.Path.exists", return_value=False)
+    @patch("g4k.shared.file_manager.Path.exists", return_value=False)
     def test_delete_file_not_exist(self, mock_exists):
         self.file_manager.delete()
         mock_exists.assert_called_once()
@@ -94,7 +94,7 @@ class TestFileManager(unittest.TestCase):
         )
         mock_file().write.assert_called_once_with(expected)
 
-    @patch("shared.file_manager.Path.exists", return_value=True)
+    @patch("g4k.shared.file_manager.Path.exists", return_value=True)
     def test_file_exists(self, mock_exists):
         result = self.file_manager.file_exists()
         mock_exists.assert_called_once()

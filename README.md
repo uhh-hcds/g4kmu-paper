@@ -25,26 +25,31 @@ make -B venv
 ```
 
 ### Adding or updating requirements
-If you need to add a requirement, change the corresponding file in
-`requirements/*.in` and then run:
+If you need to add a requirement, add it to the corresponding section in 
+`pyprojects.toml`.
 
+To install it locally, it is enough to run
 ```
-make -C requirements all
+make -B venv
+```
+ 
+Before commiting, you should update the lockfiles by running
+```
+make -B requirements 
 ```
 
 If you need any additional tools for local development, such as a
-language server, you list those in `requirements/extra.txt`. They will
-be also be installed with the previous command.
+language server, you list those in the section `[project.optional-dependencies]` in
+`pyproject.toml`. They will be also be installed with the previous command.
 
-Make sure to commit all of the `.in` _and_ `.txt` files (except
-`extras.txt`, if you have one) in the `requirements` directory.
+Make sure to commit all of the `.lock` files in the `requirements` directory.
 
 To update all requirements to the newest compatible versions (except
-those which have a pinned package version in the `.in` files), use the
+those which have a pinned package version in `pyproject.toml`), use the
 following command:
 
 ```
-make -C requirements update
+make -B requirements-update
 ```
 
 ## Development
