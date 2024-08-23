@@ -35,6 +35,7 @@ dependencies = [
     "unstructured[all-docs]>=0.14.10",
     "uv",
     "torch==2.3.1+cu121",
+    "pre-commit"
 ]
 
 [cereals.cpu]
@@ -111,6 +112,8 @@ lint.ignore = [
 ]
 lint.exclude = ["*.ipynb"]  # TODO: do we really want this?
 
+[tool.ruff.format]
+exclude = ["*.ipynb"]
 
 [tool.ruff.lint.per-file-ignores]
 "test_*.py" = ["D", "E402"]

@@ -28,13 +28,15 @@ For doing the lock-file generation it needs the tomlkit package.
 This is imported inside the functions, so that some functionality
 can be used without tomlkit installed. (important for the CI pipeline)
 """
-from itertools import chain, repeat
+
 import os
 import shutil
 import subprocess
+from itertools import chain, repeat
 from logging import getLogger
 from pathlib import Path
 
+from tomlkit import TOMLDocument
 
 # path to rye callable
 UV = os.getenv("UV_PATH", shutil.which("uv"))
@@ -44,50 +46,52 @@ DEFAULT_PLATFORM = os.getenv("PLATFORM", "cu121")
 logger = getLogger(__name__)
 
 
-def load_pyproject_toml() -> "TOMLDocument":
+def load_pyproject_toml() -> TOMLDocument:
     """Load pyproject.toml file."""
     import tomlkit
+
     with open("pyproject.toml") as f:
         return tomlkit.load(f)
 
 
-def write_pyproject_toml(data: "TOMLDocument"):
+def write_pyproject_toml(data: TOMLDocument):
     """Write data to pyproject.toml file."""
     import tomlkit
+
     with open("pyproject.toml", "w") as f:
         tomlkit.dump(data, f)
 
 
-def get_platforms(data: "TOMLDocument") -> list:
+def get_platforms(data: TOMLDocument) -> list:
     """Get all platforms from cereals section of pyproject.toml."""
     return list(data.get("cereals", {}).keys())
 
 
-def get_platform_info(platform: str, data: "TOMLDocument") -> tuple[list, list]:
+def get_platform_info(platform: str, data: TOMLDocument) -> tuple[list, list]:
     """Get extra_index_urls and dependencies for a specific platform."""
     extra_index_urls = data.get("cereals").get(platform).get("extra_index_urls", [])
     dependencies = data.get("cereals").get(platform).get("dependencies", [])
     return extra_index_urls, dependencies
 
-def get_extras(data: "TOMLDocument") -> list:
+
+def get_extras(data: TOMLDocument) -> list:
     """Get the keys for the optional dependencies in pyproject.toml."""
     return data["project"].get("optional-dependencies", {}).keys()
 
 
-def get_project_dependencies(data: "TOMLDocument") -> list:
+def get_project_dependencies(data: TOMLDocument) -> list:
     """Get sources and dependencies from the project section of pyproject.toml."""
     project_dependencies = data["project"].get("dependencies", [])
     return project_dependencies
 
 
-def set_project_dependencies(data: "TOMLDocument",
-                     project_dependencies: list) -> "TOMLDocument":
+def set_project_dependencies(data: TOMLDocument, project_dependencies: list) -> TOMLDocument:
     """Overwrite project.dependencies sections in pyproject.toml."""
     data["project"]["dependencies"] = project_dependencies
     return data
 
 
-def set_platform_in_toml(platform: str, data: "TOMLDocument") -> "TOMLDocument":
+def set_platform_in_toml(platform: str, data: TOMLDocument) -> TOMLDocument:
     """Set sources and dependencies from specific platform.
 
     This is reading from the cereals section of pyproject.toml and adding it to the
@@ -100,7 +104,7 @@ def set_platform_in_toml(platform: str, data: "TOMLDocument") -> "TOMLDocument":
     return set_project_dependencies(data, project_dependencies)
 
 
-def unset_platform_in_toml(platform: str, data: "TOMLDocument") -> "TOMLDocument":
+def unset_platform_in_toml(platform: str, data: TOMLDocument) -> TOMLDocument:
     """Remove sources and dependencies for the given platform from the project settings.
 
     This is reading from the cereals section of pyproject.toml and removing these from
@@ -109,49 +113,66 @@ def unset_platform_in_toml(platform: str, data: "TOMLDocument") -> "TOMLDocument
     _, platform_dependencies = get_platform_info(platform, data)
     project_dependencies = get_project_dependencies(data)
     project_dependencies = list(
-        filter(lambda x: x not in platform_dependencies, project_dependencies))
+        filter(lambda x: x not in platform_dependencies, project_dependencies)
+    )
     return set_project_dependencies(data, project_dependencies)
 
 
 def generate_lock_files_uv(extra_index_urls: list, outpath: str, additional_args: list = []):
     """Generate lock files using rye."""
     urls = chain(*zip(repeat("--extra-index-url"), extra_index_urls))
-    subprocess.call([UV, "pip", "compile", "pyproject.toml",
-                     "--emit-index-url",
-                     "--index-strategy", "unsafe-first-match",
-                     *urls,
-                     *additional_args,
-                     "-o", outpath])
+    subprocess.call(
+        [
+            UV,
+            "pip",
+            "compile",
+            "pyproject.toml",
+            "--emit-index-url",
+            "--index-strategy",
+            "unsafe-first-match",
+            *urls,
+            *additional_args,
+            "-o",
+            outpath,
+        ]
+    )
 
 
-def generate_lock_files(platform: str, data: "TOMLDocument", arguments: list = None):
+def generate_lock_files(platform: str, data: TOMLDocument, arguments: list = None):
     """Move lock files to a subdirectory that is specific to the platform."""
     if arguments is None:
         arguments = []
     target = Path("requirements") / platform
     target.mkdir(exist_ok=True, parents=True)
     extra_index_urls, _ = get_platform_info(platform, data)
-    generate_lock_files_uv(extra_index_urls=extra_index_urls,
-                           outpath=target / "requirements.lock",
-                           additional_args=arguments)
+    generate_lock_files_uv(
+        extra_index_urls=extra_index_urls,
+        outpath=target / "requirements.lock",
+        additional_args=arguments,
+    )
 
     all_extras = get_extras(data)
     for extra in all_extras:
-        generate_lock_files_uv(extra_index_urls=extra_index_urls,
-                           outpath=target / f"requirements-{extra}.lock",
-                           additional_args=["--extra", extra] + arguments)
+        generate_lock_files_uv(
+            extra_index_urls=extra_index_urls,
+            outpath=target / f"requirements-{extra}.lock",
+            additional_args=["--extra", extra] + arguments,
+        )
     # and all extras
     additional_args = list(chain(*zip(repeat("--extra"), all_extras)))
-    generate_lock_files_uv(extra_index_urls=extra_index_urls,
-                       outpath=target / f"requirements-all.lock",
-                       additional_args=additional_args + arguments)
+    generate_lock_files_uv(
+        extra_index_urls=extra_index_urls,
+        outpath=target / "requirements-all.lock",
+        additional_args=additional_args + arguments,
+    )
 
 
-def call_uv_sync(platform, lockfile: str= "requirements.lock"):
+def call_uv_sync(platform, lockfile: str = "requirements.lock"):
     """Call rye sync.
 
     Only sync the venv to the versions given in the lock files,
-     do not update the lock files."""
+    do not update the lock files.
+    """
     lockfile = str(Path("requirements") / platform / lockfile)
     subprocess.call([UV, "pip", "sync", lockfile])
 
@@ -159,7 +180,8 @@ def call_uv_sync(platform, lockfile: str= "requirements.lock"):
 def set_platform(platform: str):
     """Set the platform in pyproject.toml.
 
-    Use existing lockfiles for this platform."""
+    Use existing lockfiles for this platform.
+    """
     data = load_pyproject_toml()
     platforms = get_platforms(data)
     logger.info("Use the platforms:" + ", ".join(platforms))
@@ -169,10 +191,12 @@ def set_platform(platform: str):
     write_pyproject_toml(data)
     logger.info(f"Platform {platform} set.")
 
+
 def lock(arguments: list):
     """Generate lock files for all platforms.
 
-    use arguments as additional arguments to the uv-call"""
+    use arguments as additional arguments to the uv-call
+    """
     data = load_pyproject_toml()
     platforms = get_platforms(data)
     logger.debug("Using the platforms:" + ", ".join(platforms))
@@ -189,18 +213,22 @@ def lock(arguments: list):
     set_platform_in_toml(DEFAULT_PLATFORM, data)
     write_pyproject_toml(data)
 
+
 def sync():
     """Sync the venv to the versions given in the lock files."""
     call_uv_sync(DEFAULT_PLATFORM)
     logger.info("uv sync completed.")
+
 
 def sync_dev():
     """Sync the venv to the versions given in the lock files."""
     call_uv_sync(DEFAULT_PLATFORM, lockfile="requirements-dev.lock")
     logger.info("uv sync (dev environment) completed.")
 
+
 if __name__ == "__main__":
     import sys
+
     command = sys.argv[1] if len(sys.argv) > 1 else None
     match command:
         case "lock":

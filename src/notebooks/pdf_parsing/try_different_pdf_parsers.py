@@ -76,9 +76,7 @@ print("\n".join(map(str, elements1[4:29])))
 # with layout and table detection
 
 # %%
-elements_tables = partition(
-    path1_single_page, strategy="hi_res", pdf_infer_table_structure=True
-)
+elements_tables = partition(path1_single_page, strategy="hi_res", pdf_infer_table_structure=True)
 
 # %%
 len(elements_tables)
@@ -121,9 +119,7 @@ print(text2[1790:4300].strip())
 
 # %%
 # %%time
-elements2 = partition(
-    path2_single_page, strategy="hi_res", pdf_infer_table_structure=True
-)
+elements2 = partition(path2_single_page, strategy="hi_res", pdf_infer_table_structure=True)
 
 # %%
 tables = list(filter(lambda e: e.category == "Table", elements2))
