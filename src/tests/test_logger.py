@@ -9,9 +9,7 @@ class TestLogger(unittest.TestCase):
         """Set up common test resources."""
         self.log_file = "test.log"
         self.mock_logger = MagicMock()
-        self.mock_get_logger = patch(
-            "g4k.shared.logger.logging.getLogger", autospec=True
-        ).start()
+        self.mock_get_logger = patch("g4k.shared.logger.logging.getLogger", autospec=True).start()
         self.mock_get_logger.return_value = self.mock_logger
         self.logger = Logger(self.log_file)
 

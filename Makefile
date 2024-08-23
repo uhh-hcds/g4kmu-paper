@@ -52,7 +52,7 @@ $(VIRTUAL_ENV)/timestamp:
 
 format: venv
 	isort src/g4k src/tests src/notebooks
-	black src/g4k src/tests src/notebooks
+	ruff format src/g4k src/tests src/notebooks
 
 lint: venv
 	ruff check src/g4k src/tests src/notebooks
