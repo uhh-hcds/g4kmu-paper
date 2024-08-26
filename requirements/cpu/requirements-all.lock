@@ -166,7 +166,7 @@ greenlet==3.0.3
     # via
     #   playwright
     #   sqlalchemy
-grpcio==1.65.5
+grpcio==1.66.0
     # via
     #   google-api-core
     #   grpcio-status
@@ -174,9 +174,9 @@ grpcio==1.65.5
     #   llama-index-vector-stores-qdrant
     #   qdrant-client
     #   tensorboard
-grpcio-status==1.65.5
+grpcio-status==1.66.0
     # via google-api-core
-grpcio-tools==1.65.5
+grpcio-tools==1.66.0
     # via qdrant-client
 h11==0.14.0
     # via httpcore
@@ -239,6 +239,8 @@ jinja2==3.1.3
     #   jupyterlab-server
     #   nbconvert
     #   torch
+jiter==0.5.0
+    # via openai
 joblib==1.4.2
     # via
     #   nltk
@@ -321,24 +323,24 @@ langchain-text-splitters==0.2.2
     # via langchain
 langdetect==1.0.9
     # via unstructured
-langsmith==0.1.100
+langsmith==0.1.104
     # via
     #   langchain
     #   langchain-community
     #   langchain-core
 layoutparser==0.3.4
     # via unstructured-inference
-llama-cloud==0.0.13
+llama-cloud==0.0.15
     # via llama-index-indices-managed-llama-cloud
-llama-index==0.10.67.post1
+llama-index==0.11.1
     # via g4k (pyproject.toml)
-llama-index-agent-openai==0.2.9
+llama-index-agent-openai==0.3.0
     # via
     #   llama-index
     #   llama-index-program-openai
-llama-index-cli==0.1.13
+llama-index-cli==0.3.0
     # via llama-index
-llama-index-core==0.10.67
+llama-index-core==0.11.1
     # via
     #   llama-index
     #   llama-index-agent-openai
@@ -359,19 +361,19 @@ llama-index-core==0.10.67
     #   llama-index-utils-huggingface
     #   llama-index-vector-stores-qdrant
     #   llama-parse
-llama-index-embeddings-huggingface==0.2.3
+llama-index-embeddings-huggingface==0.3.1
     # via g4k (pyproject.toml)
-llama-index-embeddings-openai==0.1.11
+llama-index-embeddings-openai==0.2.3
     # via
     #   llama-index
     #   llama-index-cli
-llama-index-embeddings-text-embeddings-inference==0.1.4
+llama-index-embeddings-text-embeddings-inference==0.2.0
     # via g4k (pyproject.toml)
-llama-index-indices-managed-llama-cloud==0.2.7
+llama-index-indices-managed-llama-cloud==0.3.0
     # via llama-index
 llama-index-legacy==0.9.48.post3
     # via llama-index
-llama-index-llms-openai==0.1.27
+llama-index-llms-openai==0.2.0
     # via
     #   llama-index
     #   llama-index-agent-openai
@@ -381,29 +383,29 @@ llama-index-llms-openai==0.1.27
     #   llama-index-packs-raptor
     #   llama-index-program-openai
     #   llama-index-question-gen-openai
-llama-index-llms-openai-like==0.1.3
+llama-index-llms-openai-like==0.2.0
     # via llama-index-llms-together
-llama-index-llms-together==0.1.3
+llama-index-llms-together==0.2.0
     # via g4k (pyproject.toml)
-llama-index-multi-modal-llms-openai==0.1.9
+llama-index-multi-modal-llms-openai==0.2.0
     # via llama-index
-llama-index-packs-raptor==0.1.3
+llama-index-packs-raptor==0.2.0
     # via g4k (pyproject.toml)
-llama-index-program-openai==0.1.7
+llama-index-program-openai==0.2.0
     # via
     #   llama-index
     #   llama-index-question-gen-openai
-llama-index-question-gen-openai==0.1.3
+llama-index-question-gen-openai==0.2.0
     # via llama-index
-llama-index-readers-file==0.1.33
+llama-index-readers-file==0.2.0
     # via llama-index
-llama-index-readers-llama-parse==0.1.6
+llama-index-readers-llama-parse==0.2.0
     # via llama-index
-llama-index-utils-huggingface==0.1.1
+llama-index-utils-huggingface==0.2.0
     # via llama-index-embeddings-text-embeddings-inference
-llama-index-vector-stores-qdrant==0.2.16
+llama-index-vector-stores-qdrant==0.3.0
     # via g4k (pyproject.toml)
-llama-parse==0.4.9
+llama-parse==0.5.0
     # via llama-index-readers-llama-parse
 llvmlite==0.43.0
     # via
@@ -460,7 +462,7 @@ multidict==6.0.5
     # via
     #   aiohttp
     #   yarl
-mypy==1.11.1
+mypy==1.11.2
     # via g4k (pyproject.toml)
 mypy-extensions==1.0.0
     # via
@@ -492,6 +494,7 @@ networkx==3.2.1
     #   unstructured
 nltk==3.9.1
     # via
+    #   llama-index
     #   llama-index-core
     #   llama-index-legacy
     #   unstructured
@@ -539,12 +542,13 @@ onnx==1.16.2
     #   unstructured-inference
 onnxruntime==1.19.0
     # via unstructured-inference
-openai==1.39.0
+openai==1.42.0
     # via
     #   langchain-openai
     #   llama-index-agent-openai
-    #   llama-index-core
+    #   llama-index-embeddings-openai
     #   llama-index-legacy
+    #   llama-index-llms-openai
 opencv-python==4.10.0.84
     # via
     #   layoutparser
@@ -578,8 +582,8 @@ pandas==2.2.2
     # via
     #   gmft
     #   layoutparser
-    #   llama-index-core
     #   llama-index-legacy
+    #   llama-index-readers-file
     #   unstructured
 pandocfilters==1.5.1
     # via nbconvert
@@ -601,7 +605,7 @@ pdfplumber==0.11.4
     #   layoutparser
 pexpect==4.9.0
     # via ipython
-pikepdf==9.1.2
+pikepdf==9.2.0
     # via unstructured
 pillow==10.2.0
     # via
@@ -680,6 +684,7 @@ pydantic==2.8.2
     #   langchain-core
     #   langsmith
     #   llama-cloud
+    #   llama-index-core
     #   openai
     #   qdrant-client
 pydantic-core==2.20.1
@@ -695,7 +700,7 @@ pynndescent==0.5.13
     # via umap-learn
 pypandoc==1.13
     # via unstructured
-pyparsing==3.1.2
+pyparsing==3.1.4
     # via
     #   grandalf
     #   matplotlib
@@ -754,12 +759,12 @@ pyyaml==6.0.2
     #   omegaconf
     #   timm
     #   transformers
-pyzmq==26.1.1
+pyzmq==26.2.0
     # via
     #   ipykernel
     #   jupyter-client
     #   jupyter-server
-qdrant-client==1.11.0
+qdrant-client==1.11.1
     # via llama-index-vector-stores-qdrant
 rapidfuzz==3.9.6
     # via
@@ -805,7 +810,7 @@ rpds-py==0.20.0
     #   referencing
 rsa==4.9
     # via google-auth
-ruff==0.6.1
+ruff==0.6.2
     # via g4k (pyproject.toml)
 safetensors==0.4.4
     # via
@@ -889,7 +894,7 @@ tiktoken==0.7.0
     #   langchain-openai
     #   llama-index-core
     #   llama-index-legacy
-timm==1.0.8
+timm==1.0.9
     # via
     #   effdet
     #   gmft
@@ -948,14 +953,14 @@ traitlets==5.14.3
     #   nbclient
     #   nbconvert
     #   nbformat
-transformers==4.44.1
+transformers==4.44.2
     # via
     #   g4k (pyproject.toml)
     #   gmft
     #   llama-index-llms-openai-like
     #   sentence-transformers
     #   unstructured-inference
-typer==0.12.4
+typer==0.12.5
     # via g4k (pyproject.toml)
 types-python-dateutil==2.9.0.20240821
     # via arrow
@@ -963,7 +968,7 @@ types-pyyaml==6.0.12.20240808
     # via g4k (pyproject.toml)
 types-requests==2.32.0.20240712
     # via g4k (pyproject.toml)
-typing-extensions==4.9.0
+typing-extensions==4.12.2
     # via
     #   emoji
     #   huggingface-hub
@@ -1011,7 +1016,7 @@ urllib3==2.2.2
     #   requests
     #   types-requests
     #   unstructured-client
-uv==0.3.0
+uv==0.3.3
     # via g4k (pyproject.toml)
 wcwidth==0.2.13
     # via
@@ -1025,7 +1030,7 @@ webencodings==0.5.1
     #   tinycss2
 websocket-client==1.8.0
     # via jupyter-server
-werkzeug==3.0.3
+werkzeug==3.0.4
     # via tensorboard
 wrapt==1.16.0
     # via

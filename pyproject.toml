@@ -34,8 +34,8 @@ dependencies = [
     "tqdm==4.66.4",
     "unstructured[all-docs]>=0.14.10",
     "uv",
+    "pre-commit",
     "torch==2.3.1+cu121",
-    "pre-commit"
 ]
 
 [cereals.cpu]

@@ -66,6 +66,22 @@ def fetch_page_content(link: str) -> Any:
         return None
 
 
+def add_footnotes(row_names: list) -> list:
+    """Appends specific footnotes to each element in a list of row names."""
+    row_names[0] += " (in Mio. Euro)"
+    row_names[1] += " (EBITDA = Ergebnis vor Zinsen, Steuern und Abschreibungen, in Mio. Euro)"
+    row_names[2] += " (EBITDA in Relation zu Umsatz)"
+    row_names[3] += " (EBIT = Ergebnis vor Zinsen und Steuern, in Mio. Euro)"
+    row_names[4] += " (EBIT in Relation zum Umsatz)"
+    row_names[5] += " (in Mio. Euro)"
+    row_names[6] += " (Jahresüberschuss (-fehlbetrag) in Relation zum Umsatz)"
+    row_names[7] += " (Cashflow aus der gewöhnlichen Geschäftstätigkeit, in Mio. Euro)"
+    row_names[8] += " (in Euro)"
+    row_names[9] += " (in Euro)"
+
+    return row_names
+
+
 def process_page_content(content: str) -> Any:
     """Processes the HTML content to extract company data."""
     soup = BeautifulSoup(content, "html.parser")
@@ -77,8 +93,10 @@ def process_page_content(content: str) -> Any:
             re.sub(r"[0-9]", "", x.replace(",", ""))
             for x in [sublist[0] for sublist in list_table[2:]]
         ]
+        indexes = add_footnotes(indexes)
         data = list(list_table[2:])
-        return data, indexes, list_table[1]
+        profil = soup.find("td", style="border:0px solid #CCC; padding:10px;").get_text(strip=True)
+        return data, indexes, list_table[1], profil
 
     return [], []
 
@@ -89,34 +107,37 @@ def extract_company_data(df: pd.DataFrame) -> pd.DataFrame:
     all_indices = []
     all_columns = None
 
-    # # Parallelize web requests
-    # with concurrent.futures.ThreadPoolExecutor() as executor:
-    #     contents = list(executor.map(fetch_page_content, df["links"]))
     links = df["links"]
+    companies = df["Unternehmen"]
     contents = []
+
     with concurrent.futures.ThreadPoolExecutor() as executor:
-        future_to_link = {}
-        for link in links:
+        future_to_company = {}
+        for link, company_name in zip(links, companies):
             future = executor.submit(fetch_page_content, link)
-            future_to_link[future] = link
+            future_to_company[future] = company_name
             time.sleep(random.uniform(0.5, 2.0))
 
-        for future in concurrent.futures.as_completed(future_to_link):
-            link = future_to_link[future]
+        for future in concurrent.futures.as_completed(future_to_company):
+            company_name = future_to_company[future]
             try:
                 content = future.result()
                 if content:
-                    contents.append(content)
+                    contents.append((company_name, content))
             except Exception as e:
-                logger.error(f"Error processing link {link}: {e}")
+                logger.error(f"Error processing link for {company_name}: {e}")
 
     # Process pages and gather data
-    for content, company_name in zip(contents, df["Unternehmen"]):
-        data, indexes, columns = process_page_content(content)
+    for company_name, content in contents:
+        data, indexes, columns, profil = process_page_content(content)
         if data:
             if all_columns is None:
-                all_columns = columns + ["Unternehmen"]
-            all_data.extend([row_data + [company_name] for row_data in data])
+                all_columns = columns + ["Unternehmen"] + ["Profil"]
+            for row_data in data:
+                if len(row_data) == len(columns):
+                    all_data.append(row_data + [company_name] + [profil])
+                else:
+                    logger.warning(f"Data length mismatch for {company_name}: {row_data}")
             all_indices.extend(indexes)
 
     return pd.DataFrame(all_data, columns=all_columns, index=all_indices)
@@ -124,12 +145,20 @@ def extract_company_data(df: pd.DataFrame) -> pd.DataFrame:
 
 def format_df(df: pd.DataFrame) -> pd.DataFrame:
     """Formats the DataFrame to have the correct data types and column names."""
-    df.columns.values[0] = "Kennzahlen"
+    df = df.rename(columns={df.columns[0]: "Kennzahlen"})
+    df["Kennzahlen"] = df.index
     df["Kennzahlen"] = df["Kennzahlen"].replace("[0-9,]", "", regex=True)
     df["Kennzahlen"] = df["Kennzahlen"].replace("ö", "oe", regex=True)
     df["Kennzahlen"] = df["Kennzahlen"].replace("ü", "ue", regex=True)
-    df["Kennzahlen"] = df["Kennzahlen"].replace("ä", "ae")
-    for col in df.columns[1 : (len(df.columns) - 1)]:
+    df["Kennzahlen"] = df["Kennzahlen"].replace("ä", "ae", regex=True)
+
+    df["Profil"] = df["Profil"].replace("ö", "oe", regex=True)
+    df["Profil"] = df["Profil"].replace("ü", "ue", regex=True)
+    df["Profil"] = df["Profil"].replace("ä", "ae", regex=True)
+    df["Profil"] = df["Profil"].replace("ß", "ss", regex=True)
+    df["Profil"] = df["Profil"].replace("\n", " ", regex=True)
+
+    for col in df.columns[1 : (len(df.columns) - 2)]:
         df[col] = df[col].str.replace(".", "")
         df[col] = df[col].str.replace(",", ".")
         df[col] = df[col].astype(float)
