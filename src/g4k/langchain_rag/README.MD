@@ -11,3 +11,16 @@
 4. Run everything in the `langchain_rag` notebook UNTIL `EVALUATION`.
 
 5. After you are done with the work, run `docker compose -f g4k/langchain_rag/compose.yaml down` to stop docker services.
+
+## Accessing the Qdrant Dashboard
+
+1. **Check Qdrant Container**: Run `docker ps` to check where the Qdrant container is active.
+
+2. **Connect via SSH:**
+   If Qdrant is active on `lovelace`, create an SSH tunnel with:
+     ```bash
+     ssh -L 6333:localhost:6333 lovelace
+     ```
+
+3. **Open the Dashboard:**
+   In your browser, go to [http://localhost:6333/dashboard](http://localhost:6333/dashboard).
