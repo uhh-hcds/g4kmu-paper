@@ -7,9 +7,12 @@ aiohappyeyeballs==2.4.0
     # via aiohttp
 aiohttp==3.10.5
     # via
+    #   datasets
+    #   fsspec
     #   huggingface-hub
     #   langchain
     #   langchain-community
+    #   langchain-together
     #   llama-index-core
     #   llama-index-legacy
 aiosignal==1.3.1
@@ -22,10 +25,14 @@ anyio==4.4.0
     # via
     #   httpx
     #   openai
+appdirs==1.4.4
+    # via ragas
 attrs==24.2.0
     # via aiohttp
 backoff==2.2.1
-    # via unstructured
+    # via
+    #   langfuse
+    #   unstructured
 beautifulsoup4==4.12.3
     # via
     #   llama-index-readers-file
@@ -40,6 +47,8 @@ certifi==2022.12.7
     #   unstructured-client
 cffi==1.17.0
     # via cryptography
+cfgv==3.4.0
+    # via pre-commit
 chardet==5.2.0
     # via unstructured
 charset-normalizer==2.1.1
@@ -56,7 +65,7 @@ coloredlogs==15.0.1
     # via onnxruntime
 colorlog==6.8.2
     # via g4k (pyproject.toml)
-contourpy==1.2.1
+contourpy==1.3.0
     # via matplotlib
 cryptography==43.0.0
     # via pdfminer-six
@@ -69,15 +78,23 @@ dataclasses-json==0.6.7
     #   llama-index-legacy
     #   unstructured
     #   unstructured-client
+datasets==2.21.0
+    # via ragas
 deprecated==1.2.14
     # via
     #   llama-index-core
     #   llama-index-legacy
     #   pikepdf
+dill==0.3.8
+    # via
+    #   datasets
+    #   multiprocess
 dirtyjson==1.0.8
     # via
     #   llama-index-core
     #   llama-index-legacy
+distlib==0.3.8
+    # via virtualenv
 distro==1.9.0
     # via openai
 effdet==0.4.1
@@ -88,9 +105,11 @@ et-xmlfile==1.1.0
     # via openpyxl
 filelock==3.13.1
     # via
+    #   datasets
     #   huggingface-hub
     #   torch
     #   transformers
+    #   virtualenv
 filetype==1.2.0
     # via unstructured
 flatbuffers==24.3.25
@@ -103,13 +122,14 @@ frozenlist==1.4.1
     #   aiosignal
 fsspec==2024.2.0
     # via
+    #   datasets
     #   huggingface-hub
     #   llama-index-core
     #   llama-index-legacy
     #   torch
-gmft==0.2.1
+gmft==0.2.2
     # via g4k (pyproject.toml)
-google-api-core==2.19.1
+google-api-core==2.19.2
     # via google-cloud-vision
 google-auth==2.34.0
     # via
@@ -117,7 +137,7 @@ google-auth==2.34.0
     #   google-cloud-vision
 google-cloud-vision==3.7.4
     # via unstructured
-googleapis-common-protos==1.63.2
+googleapis-common-protos==1.65.0
     # via
     #   google-api-core
     #   grpcio-status
@@ -125,16 +145,16 @@ grandalf==0.8
     # via g4k (pyproject.toml)
 greenlet==3.0.3
     # via sqlalchemy
-grpcio==1.66.0
+grpcio==1.66.1
     # via
     #   google-api-core
     #   grpcio-status
     #   grpcio-tools
     #   llama-index-vector-stores-qdrant
     #   qdrant-client
-grpcio-status==1.66.0
+grpcio-status==1.66.1
     # via google-api-core
-grpcio-tools==1.66.0
+grpcio-tools==1.66.1
     # via qdrant-client
 h11==0.14.0
     # via httpcore
@@ -144,9 +164,10 @@ hpack==4.0.0
     # via h2
 httpcore==1.0.5
     # via httpx
-httpx==0.27.0
+httpx==0.27.2
     # via
     #   g4k (pyproject.toml)
+    #   langfuse
     #   langsmith
     #   llama-cloud
     #   llama-index-core
@@ -156,6 +177,7 @@ httpx==0.27.0
     #   qdrant-client
 huggingface-hub==0.24.6
     # via
+    #   datasets
     #   llama-index-embeddings-huggingface
     #   llama-index-utils-huggingface
     #   sentence-transformers
@@ -167,10 +189,13 @@ humanfriendly==10.0
     # via coloredlogs
 hyperframe==6.0.1
     # via h2
-idna==3.4
+identify==2.6.0
+    # via pre-commit
+idna==3.8
     # via
     #   anyio
     #   httpx
+    #   langfuse
     #   requests
     #   unstructured-client
     #   yarl
@@ -197,8 +222,11 @@ langchain==0.2.14
     # via
     #   g4k (pyproject.toml)
     #   langchain-community
+    #   ragas
 langchain-community==0.2.12
-    # via g4k (pyproject.toml)
+    # via
+    #   g4k (pyproject.toml)
+    #   ragas
 langchain-core==0.2.32
     # via
     #   g4k (pyproject.toml)
@@ -206,13 +234,22 @@ langchain-core==0.2.32
     #   langchain-community
     #   langchain-openai
     #   langchain-text-splitters
+    #   langchain-together
+    #   ragas
 langchain-openai==0.1.20
-    # via g4k (pyproject.toml)
+    # via
+    #   g4k (pyproject.toml)
+    #   langchain-together
+    #   ragas
 langchain-text-splitters==0.2.2
     # via langchain
+langchain-together==0.1.5
+    # via g4k (pyproject.toml)
 langdetect==1.0.9
     # via unstructured
-langsmith==0.1.104
+langfuse==2.34.2
+    # via g4k (pyproject.toml)
+langsmith==0.1.108
     # via
     #   langchain
     #   langchain-community
@@ -221,7 +258,7 @@ layoutparser==0.3.4
     # via unstructured-inference
 llama-cloud==0.0.15
     # via llama-index-indices-managed-llama-cloud
-llama-index==0.11.1
+llama-index==0.11.3
     # via g4k (pyproject.toml)
 llama-index-agent-openai==0.3.0
     # via
@@ -229,7 +266,7 @@ llama-index-agent-openai==0.3.0
     #   llama-index-program-openai
 llama-index-cli==0.3.0
     # via llama-index
-llama-index-core==0.11.1
+llama-index-core==0.11.3
     # via
     #   llama-index
     #   llama-index-agent-openai
@@ -294,7 +331,7 @@ llama-index-utils-huggingface==0.2.0
     # via llama-index-embeddings-text-embeddings-inference
 llama-index-vector-stores-qdrant==0.3.0
     # via g4k (pyproject.toml)
-llama-parse==0.5.0
+llama-parse==0.5.1
     # via llama-index-readers-llama-parse
 llvmlite==0.43.0
     # via
@@ -326,7 +363,7 @@ matplotlib==3.9.2
     #   unstructured-inference
 mdurl==0.1.2
     # via markdown-it-py
-minijinja==2.0.1
+minijinja==2.2.0
     # via huggingface-hub
 mpmath==1.3.0
     # via sympy
@@ -334,6 +371,8 @@ multidict==6.0.5
     # via
     #   aiohttp
     #   yarl
+multiprocess==0.70.16
+    # via datasets
 mypy-extensions==1.0.0
     # via
     #   typing-inspect
@@ -342,6 +381,7 @@ nest-asyncio==1.6.0
     # via
     #   llama-index-core
     #   llama-index-legacy
+    #   ragas
 networkx==3.2.1
     # via
     #   llama-index-core
@@ -354,6 +394,8 @@ nltk==3.9.1
     #   llama-index-core
     #   llama-index-legacy
     #   unstructured
+nodeenv==1.9.1
+    # via pre-commit
 numba==0.60.0
     # via
     #   pynndescent
@@ -361,6 +403,7 @@ numba==0.60.0
 numpy==1.26.3
     # via
     #   contourpy
+    #   datasets
     #   langchain
     #   langchain-community
     #   layoutparser
@@ -372,8 +415,10 @@ numpy==1.26.3
     #   onnxruntime
     #   opencv-python
     #   pandas
+    #   pyarrow
     #   pycocotools
     #   qdrant-client
+    #   ragas
     #   scikit-learn
     #   scipy
     #   sentence-transformers
@@ -422,13 +467,14 @@ onnx==1.16.2
     #   unstructured-inference
 onnxruntime==1.19.0
     # via unstructured-inference
-openai==1.42.0
+openai==1.43.0
     # via
     #   langchain-openai
     #   llama-index-agent-openai
     #   llama-index-embeddings-openai
     #   llama-index-legacy
     #   llama-index-llms-openai
+    #   ragas
 opencv-python==4.10.0.84
     # via
     #   layoutparser
@@ -437,10 +483,12 @@ openpyxl==3.1.5
     # via unstructured
 orjson==3.10.7
     # via langsmith
-packaging==24.1
+packaging==23.2
     # via
+    #   datasets
     #   huggingface-hub
     #   langchain-core
+    #   langfuse
     #   marshmallow
     #   matplotlib
     #   onnxruntime
@@ -450,6 +498,7 @@ packaging==24.1
     #   unstructured-pytesseract
 pandas==2.2.2
     # via
+    #   datasets
     #   gmft
     #   layoutparser
     #   llama-index-legacy
@@ -469,7 +518,9 @@ pdfplumber==0.11.4
     # via
     #   g4k (pyproject.toml)
     #   layoutparser
-pikepdf==9.2.0
+pi-heif==0.18.0
+    # via unstructured
+pikepdf==9.2.1
     # via unstructured
 pillow==10.2.0
     # via
@@ -479,23 +530,25 @@ pillow==10.2.0
     #   matplotlib
     #   pdf2image
     #   pdfplumber
+    #   pi-heif
     #   pikepdf
-    #   pillow-heif
     #   python-pptx
     #   sentence-transformers
     #   torchvision
     #   unstructured-pytesseract
-pillow-heif==0.18.0
-    # via unstructured
+platformdirs==4.2.2
+    # via virtualenv
 portalocker==2.10.1
     # via
     #   iopath
     #   qdrant-client
+pre-commit==3.8.0
+    # via g4k (pyproject.toml)
 proto-plus==1.24.0
     # via
     #   google-api-core
     #   google-cloud-vision
-protobuf==5.27.3
+protobuf==5.28.0
     # via
     #   google-api-core
     #   google-cloud-vision
@@ -507,6 +560,8 @@ protobuf==5.27.3
     #   proto-plus
 psutil==6.0.0
     # via unstructured
+pyarrow==17.0.0
+    # via datasets
 pyasn1==0.6.0
     # via
     #   pyasn1-modules
@@ -523,6 +578,7 @@ pydantic==2.8.2
     # via
     #   langchain
     #   langchain-core
+    #   langfuse
     #   langsmith
     #   llama-cloud
     #   llama-index-core
@@ -549,6 +605,8 @@ pypdfium2==4.30.0
     # via
     #   gmft
     #   pdfplumber
+pysbd==0.3.4
+    # via ragas
 python-dateutil==2.9.0.post0
     # via
     #   matplotlib
@@ -556,6 +614,8 @@ python-dateutil==2.9.0.post0
     #   unstructured-client
 python-docx==1.1.2
     # via unstructured
+python-dotenv==1.0.1
+    # via g4k (pyproject.toml)
 python-iso639==2024.4.27
     # via unstructured
 python-magic==0.4.27
@@ -571,6 +631,7 @@ pytz==2024.1
 pyyaml==6.0.2
     # via
     #   g4k (pyproject.toml)
+    #   datasets
     #   huggingface-hub
     #   langchain
     #   langchain-community
@@ -578,10 +639,13 @@ pyyaml==6.0.2
     #   layoutparser
     #   llama-index-core
     #   omegaconf
+    #   pre-commit
     #   timm
     #   transformers
 qdrant-client==1.11.1
     # via llama-index-vector-stores-qdrant
+ragas==0.1.15
+    # via g4k (pyproject.toml)
 rapidfuzz==3.9.6
     # via
     #   unstructured
@@ -593,10 +657,12 @@ regex==2024.7.24
     #   transformers
 requests==2.32.3
     # via
+    #   datasets
     #   google-api-core
     #   huggingface-hub
     #   langchain
     #   langchain-community
+    #   langchain-together
     #   langsmith
     #   llama-index-core
     #   llama-index-legacy
@@ -604,7 +670,7 @@ requests==2.32.3
     #   transformers
     #   unstructured
     #   unstructured-client
-rich==13.7.1
+rich==13.8.0
     # via typer
 rsa==4.9
     # via google-auth
@@ -671,10 +737,10 @@ tiktoken==0.7.0
     #   langchain-openai
     #   llama-index-core
     #   llama-index-legacy
+    #   ragas
 timm==1.0.9
     # via
     #   effdet
-    #   gmft
     #   unstructured-inference
 tokenizers==0.19.1
     # via transformers
@@ -695,6 +761,7 @@ torchvision==0.18.1+cu121
 tqdm==4.66.4
     # via
     #   g4k (pyproject.toml)
+    #   datasets
     #   huggingface-hub
     #   iopath
     #   llama-index-core
@@ -747,7 +814,7 @@ tzdata==2024.1
     # via pandas
 umap-learn==0.5.6
     # via llama-index-packs-raptor
-unstructured==0.15.7
+unstructured==0.15.9
     # via g4k (pyproject.toml)
 unstructured-client==0.8.1
     # via unstructured
@@ -761,16 +828,21 @@ urllib3==2.2.2
     #   requests
     #   types-requests
     #   unstructured-client
-uv==0.3.3
+uv==0.4.2
     # via g4k (pyproject.toml)
+virtualenv==20.26.3
+    # via pre-commit
 wrapt==1.16.0
     # via
     #   deprecated
+    #   langfuse
     #   llama-index-core
     #   unstructured
 xlrd==2.0.1
     # via unstructured
 xlsxwriter==3.2.0
     # via python-pptx
-yarl==1.9.4
+xxhash==3.5.0
+    # via datasets
+yarl==1.9.7
     # via aiohttp
