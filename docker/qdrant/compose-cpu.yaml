@@ -1,0 +1,19 @@
+services:
+  qdrant_service:
+    container_name: qdrant_service
+    image: qdrant/qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - ${QDRANT_VOLUME_PATH}:/qdrant/storage
+
+  text-embeddings-inference:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.2
+    ports:
+      - "8081:80"
+    volumes:
+      - ${TEXT_EMBEDDING_VOLUME_PATH}:/data/embedding
+    environment:
+      - MODEL_ID=intfloat/multilingual-e5-base
+    restart: always

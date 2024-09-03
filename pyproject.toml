@@ -19,6 +19,7 @@ dependencies = [
     "llama-index",
     "llama-index-embeddings-huggingface",
     "llama-index-embeddings-text-embeddings-inference",
+    "llama_index-llms-ollama",
     "llama-index-llms-together",
     "llama-index-packs-raptor",
     "llama-index-vector-stores-qdrant",

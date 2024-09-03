@@ -232,10 +232,7 @@ if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else None
     match command:
         case "lock":
-            if len(sys.argv) > 2:
-                arguments = sys.argv[2:]
-            else:
-                arguments = []
+            arguments = sys.argv[2:] if len(sys.argv) > 2 else []
             lock(arguments)
         case "sync":
             sync()

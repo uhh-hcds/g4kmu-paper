@@ -216,6 +216,7 @@ httpx==0.27.2
     #   llama-index-core
     #   llama-index-embeddings-text-embeddings-inference
     #   llama-index-legacy
+    #   ollama
     #   openai
     #   qdrant-client
 huggingface-hub==0.24.6
@@ -369,15 +370,16 @@ layoutparser==0.3.4
     # via unstructured-inference
 llama-cloud==0.0.15
     # via llama-index-indices-managed-llama-cloud
-llama-index==0.11.3
+llama-index==0.11.4
     # via g4k (pyproject.toml)
 llama-index-agent-openai==0.3.0
     # via
     #   llama-index
+    #   llama-index-llms-openai
     #   llama-index-program-openai
 llama-index-cli==0.3.0
     # via llama-index
-llama-index-core==0.11.3
+llama-index-core==0.11.4
     # via
     #   llama-index
     #   llama-index-agent-openai
@@ -386,6 +388,7 @@ llama-index-core==0.11.3
     #   llama-index-embeddings-openai
     #   llama-index-embeddings-text-embeddings-inference
     #   llama-index-indices-managed-llama-cloud
+    #   llama-index-llms-ollama
     #   llama-index-llms-openai
     #   llama-index-llms-openai-like
     #   llama-index-llms-together
@@ -400,7 +403,7 @@ llama-index-core==0.11.3
     #   llama-parse
 llama-index-embeddings-huggingface==0.3.1
     # via g4k (pyproject.toml)
-llama-index-embeddings-openai==0.2.3
+llama-index-embeddings-openai==0.2.4
     # via
     #   llama-index
     #   llama-index-cli
@@ -410,7 +413,9 @@ llama-index-indices-managed-llama-cloud==0.3.0
     # via llama-index
 llama-index-legacy==0.9.48.post3
     # via llama-index
-llama-index-llms-openai==0.2.0
+llama-index-llms-ollama==0.3.1
+    # via g4k (pyproject.toml)
+llama-index-llms-openai==0.2.1
     # via
     #   llama-index
     #   llama-index-agent-openai
@@ -436,7 +441,7 @@ llama-index-question-gen-openai==0.2.0
     # via llama-index
 llama-index-readers-file==0.2.0
     # via llama-index
-llama-index-readers-llama-parse==0.2.0
+llama-index-readers-llama-parse==0.3.0
     # via llama-index
 llama-index-utils-huggingface==0.2.0
     # via llama-index-embeddings-text-embeddings-inference
@@ -610,6 +615,8 @@ nvidia-nvtx-cu12==12.1.105
     # via torch
 olefile==0.47
     # via python-oxmsg
+ollama==0.3.2
+    # via llama-index-llms-ollama
 omegaconf==2.3.0
     # via effdet
 onnx==1.16.2
@@ -859,9 +866,9 @@ pyzmq==26.2.0
     #   jupyter-server
 qdrant-client==1.11.1
     # via llama-index-vector-stores-qdrant
-ragas==0.1.15
+ragas==0.1.16
     # via g4k (pyproject.toml)
-rapidfuzz==3.9.6
+rapidfuzz==3.9.7
     # via
     #   unstructured
     #   unstructured-inference
@@ -1114,7 +1121,7 @@ urllib3==2.2.2
     #   requests
     #   types-requests
     #   unstructured-client
-uv==0.4.2
+uv==0.4.3
     # via g4k (pyproject.toml)
 virtualenv==20.26.3
     # via pre-commit

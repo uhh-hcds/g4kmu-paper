@@ -27,8 +27,14 @@ __pycache__/
 # Logs
 *.log
 
-# Data folder
-data
+## Data folder
+data/
+docker/ollama
+docker/ollama_data
+docker/ollama-dc/ollama_data
+docker/qdrant/data
+docker/qdrant/models
+docker/qdrant/qdrant_store
 
 # Accept .env 
 !.env
