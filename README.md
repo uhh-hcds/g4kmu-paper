@@ -24,6 +24,33 @@ pip install --upgrade pip
 make -B venv
 ```
 
+## Docker setup
+
+To use the docker setup, you need to have docker installed on your machine. You can find the installation instructions [here](https://docs.docker.com/get-docker/).
+All docker container are defined in the docker folder as docker-compose files.
+Each folder is named after the main service it provides. The main services are:
+
+- `ollama-dc`: Provides the OLLAMA and Ollama WebUI services
+- `qdrant`: Provides the Qdrant service and a embedding service (also available as cpu version)
+
+To start a service, you can use the following command:
+
+```bash
+docker-compose -f docker/<service>/compose.yml up
+```
+
+### Environment variables
+
+The docker-compose files use environment variables to configure the services. You can find the environment variables in the `.env` file in the root of the repository. You can change the values of the environment variables in the `.env` file to configure the services.
+
+Example of the `.env` file:
+
+```bash
+OLLAMA_VOLUME_PATH="./ollama_data"
+QDRANT_VOLUME_PATH="./qdrant_store"
+TEXT_EMBEDDING_VOLUME_PATH="./models"
+```
+
 ## Adding or updating requirements
 
 If you need to add a requirement, add it to the corresponding section in
@@ -104,10 +131,3 @@ commit the `.py` file to git and not `.ipynb` (`.ipynb` files are already gitign
 You can change the jupytext configuration in this projects `pyproject.toml`, see also
 the [documentation](https://jupytext.readthedocs.io/en/latest/index.html) for
 further information.
-
-## Deployment as a container
-
-The `build-container.sh` script provides a sensible starting point to create a
-container image for your project, including steps needed to push it to an
-artifact repository.  Look into the "Project settings" section of that file and
-edit it accordingly.
