@@ -234,6 +234,8 @@ if __name__ == "__main__":
         case "lock":
             if len(sys.argv) > 2:
                 arguments = sys.argv[2:]
+            else:
+                arguments = []
             lock(arguments)
         case "sync":
             sync()
