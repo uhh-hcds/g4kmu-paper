@@ -1,0 +1,99 @@
+"""RAGAS evaluation framework pipeline."""
+
+from dataclasses import dataclass
+
+from datasets import load_dataset
+from langchain.docstore.document import Document
+from langchain_core.embeddings import Embeddings as LangchainEmbeddings
+from langchain_core.language_models import BaseLanguageModel as LangchainLLM
+from ragas.testset.evolutions import conditional, multi_context, reasoning, simple
+from ragas.testset.generator import TestsetGenerator
+
+
+@dataclass
+class RAGASConfig:
+    """Configuration for the RAGAS evaluation framework."""
+
+    dataset: str
+    generator_llm: dict
+    critic_llm: dict
+    embedding_model: str
+    subset_percentage: int | None
+    test_size: int
+    distribution: dict
+    with_debug: bool
+    output_file_path: str
+
+
+class RAGASPipeline:
+    """Pipeline for the RAGAS evaluation framework."""
+
+    def __init__(
+        self,
+        dataset: str,
+        generator_llm: LangchainLLM,
+        critic_llm: LangchainLLM,
+        embedding_model: LangchainEmbeddings,
+        dataset_entry_key: str = "page_content",
+        meta_data_keys: list[str] = [],
+        dataset_split: str = "train",
+        subset_percentage: int | None = None,
+    ) -> None:
+        dataset_split_str = dataset_split
+        if subset_percentage:
+            dataset_split_str = f"{dataset_split}[:{subset_percentage}]"
+        self.dataset = load_dataset(dataset, split=dataset_split_str)
+        self.dataset = self.__convert_to_langchain_documents(
+            entry_key=dataset_entry_key, meta_data_keys=meta_data_keys
+        )
+        self.generator_llm = generator_llm
+        self.critic_llm = critic_llm
+        self.embedding_model = embedding_model
+
+    def __convert_to_langchain_documents(
+        self, entry_key: str, meta_data_keys: list[str]
+    ) -> list[Document]:
+        """Convert a list of documents to Langchain documents."""
+        return [
+            Document(
+                page_content=entry[entry_key],
+                metadata={key: entry.get(key, None) for key in meta_data_keys},
+            )
+            for entry in self.dataset
+        ]
+
+    def __get_distribution(self, distribution: dict) -> dict:
+        """Get the distribution of the test set."""
+
+        def replace_keys_with_classes(d: dict, key_to_class_map: dict) -> dict:
+            return {key_to_class_map.get(k, k): v for k, v in d.items()}
+
+        key_to_class_map = {
+            "simple": simple,
+            "reasoning": reasoning,
+            "multi_context": multi_context,
+            "conditional": conditional,
+        }
+
+        return replace_keys_with_classes(distribution, key_to_class_map)
+
+    def generate_test_set(self, test_size: int, distribution: dict, with_debug: bool) -> None:
+        """Generate a test set for the RAGAS evaluation framework."""
+        distributions = self.__get_distribution(distribution)
+        generator = TestsetGenerator.from_langchain(
+            self.generator_llm,
+            self.critic_llm,
+            embeddings=self.embedding_model,
+        )
+        self.test_results = generator.generate_with_langchain_docs(
+            self.dataset,
+            test_size=test_size,
+            distributions=distributions,
+            with_debugging_logs=with_debug,
+        )
+
+    def save_results(self, output_path: str) -> None:
+        """Save the results of the test set to a CSV file."""
+        df = self.test_results.to_pandas()
+        df.to_csv(output_path, index=False)
+        pass

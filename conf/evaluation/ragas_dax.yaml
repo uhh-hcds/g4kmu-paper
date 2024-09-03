@@ -1,0 +1,15 @@
+dataset: pesc101/dax_german
+generator_llm:
+  model_name: llama3.1:8b-instruct-fp16
+  port: 11434
+critic_llm:
+  model_name: llama3.1:8b-instruct-fp16
+  port: 11434
+embedding_model: sentence-transformers/all-mpnet-base-v2
+subset_percentage: 100
+test_size: 400
+distribution:
+  simple: 1
+  reasoning: 0
+with_debug: True
+output_file_path: ../data/ragas/first_results.csv
