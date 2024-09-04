@@ -5,10 +5,9 @@
 ## make format       -- Run code formatter
 ## make lint         -- Run linter and type checker
 ## make tests        -- Run tests
+## make requirements -- update lockfiles with new requirements
+## make requirements-update -- update lockfiles with newest versions for all dependencies
 ## make licenses     -- Summarize licenses used by packages in your venv
-##
-## See also 'make -C requirements help' for information about the
-## requirements files.
 ##
 ## This Makefile needs to be run inside a virtual environment.
 
