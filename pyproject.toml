@@ -74,7 +74,8 @@ requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["src/g4k*"]
+where = ["src"]
+include = ["g4k*"]
 
 [tool.mypy]
 # Uncomment the following if you use Pydantic in the project
