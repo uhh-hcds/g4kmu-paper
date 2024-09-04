@@ -1,5 +1,6 @@
 """RAGAS evaluation framework pipeline."""
 
+import logging
 from dataclasses import dataclass
 
 from datasets import load_dataset
@@ -8,6 +9,8 @@ from langchain_core.embeddings import Embeddings as LangchainEmbeddings
 from langchain_core.language_models import BaseLanguageModel as LangchainLLM
 from ragas.testset.evolutions import conditional, multi_context, reasoning, simple
 from ragas.testset.generator import TestsetGenerator
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -85,6 +88,9 @@ class RAGASPipeline:
             self.critic_llm,
             embeddings=self.embedding_model,
         )
+        logger.info(
+            f"Generating test set (N = {test_size}) with following distributions: {distributions}"
+        )
         self.test_results = generator.generate_with_langchain_docs(
             self.dataset,
             test_size=test_size,
@@ -96,4 +102,3 @@ class RAGASPipeline:
         """Save the results of the test set to a CSV file."""
         df = self.test_results.to_pandas()
         df.to_csv(output_path, index=False)
-        pass

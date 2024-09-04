@@ -1,4 +1,13 @@
-dataset: pesc101/dax_german
+defaults:
+  - override hydra/job_logging: colorlog
+  - override hydra/hydra_logging: colorlog
+
+hydra:
+  run:
+    dir: outputs/${experiment_name}-${now:%H:%M_%d-%m-%Y}
+
+experiment_name: ragas-creation
+dataset: g4kmu/dax_german
 generator_llm:
   model_name: llama3.1:8b-instruct-fp16
   port: 11434
@@ -7,9 +16,9 @@ critic_llm:
   port: 11434
 embedding_model: sentence-transformers/all-mpnet-base-v2
 subset_percentage: 100
-test_size: 400
+test_size: 1
 distribution:
   simple: 1
   reasoning: 0
 with_debug: True
-output_file_path: ../data/ragas/first_results.csv
+output_file_path: outputs/${experiment_name}-${now:%H:%M_%d-%m-%Y}/results.csv

@@ -1,4 +1,6 @@
-"""Script to create the RAGAS dataset for the DAX dataset."""
+"""Script to create a synthetic evaluation dataset using RAGAS from the DAX dataset."""
+
+import logging
 
 import hydra
 from hydra.core.config_store import ConfigStore
@@ -8,15 +10,19 @@ from omegaconf import DictConfig
 
 from g4k.evaluation.ragas_pipeline import RAGASConfig, RAGASPipeline
 
+logger = logging.getLogger(__name__)
+
 cs = ConfigStore.instance()
 cs.store(name="evaluation_ragas", node=RAGASConfig)
 
 
 @hydra.main(version_base=None, config_path="../../../conf/evaluation", config_name="ragas_dax")
 def main(cfg: DictConfig) -> None:
-    """Main function for the dataset creation."""
-    separator = "-" * 20
-    print(f"Config: {separator}\n{cfg}\n{separator}")
+    """Main function for the dataset creation.
+
+    Note: The output, including all run-related information, is stored in the outputs folder.
+    """
+    logger.info(f"Config: {"-" * 20}\n{cfg}\n{"-" * 20}")
 
     generator_llm = Ollama(
         model=cfg.generator_llm["model_name"],
@@ -34,7 +40,6 @@ def main(cfg: DictConfig) -> None:
         model_name=cfg.embedding_model, model_kwargs={"device": "cpu"}
     )
 
-    print("Generating test set...")
     pipeline = RAGASPipeline(
         dataset=cfg.dataset,
         generator_llm=generator_llm,
@@ -44,6 +49,7 @@ def main(cfg: DictConfig) -> None:
         meta_data_keys=["metric", "company"],
         subset_percentage=cfg.subset_percentage,
     )
+    logger.info("Generating test set...")
     pipeline.generate_test_set(
         test_size=cfg.test_size,
         distribution=cfg.distribution,

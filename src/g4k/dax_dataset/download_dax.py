@@ -2,6 +2,7 @@
 
 import argparse
 import concurrent.futures
+import logging
 import os
 import random
 import re
@@ -14,7 +15,8 @@ from bs4 import BeautifulSoup
 from bs4.element import Tag
 
 from g4k.shared.file_manager import FileManager
-from g4k.shared.logger import Logger
+
+logger = logging.getLogger(__name__)
 
 
 def get_links(url: str) -> pd.DataFrame:
@@ -201,8 +203,6 @@ if __name__ == "__main__":
         "--file_name", type=str, default="dax_raw", help="Name of the output file"
     )
     args = argparser.parse_args()
-
-    logger = Logger("dax_dataset.log", level=args.log_level)
 
     logger.info("Fetching links from %s", args.links_url)
     df_links = get_links(args.links_url)

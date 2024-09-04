@@ -24,6 +24,8 @@ class HuggingfaceDatasetHandler:
         else:
             raise ValueError("Dataset must be a list or a dictionary.")
 
-    def push_dataset(self, **kwargs: Any) -> None:
+    def push_to_hf(self, private: bool = True, **kwargs: Any) -> None:
         """Push the dataset to the Huggingface Hub."""
-        self.dataset.push_to_hub(repo_id=self.dataset_name, split=self.dataset_split, **kwargs)
+        self.dataset.push_to_hub(
+            repo_id=self.dataset_name, split=self.dataset_split, private=private, **kwargs
+        )
