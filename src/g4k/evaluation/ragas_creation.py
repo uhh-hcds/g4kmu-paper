@@ -8,7 +8,7 @@ from langchain_community.llms.ollama import Ollama
 from langchain_huggingface.embeddings import HuggingFaceEmbeddings
 from omegaconf import DictConfig
 
-from g4k.evaluation.ragas_pipeline import RAGASConfig, RAGASCreationPipeline
+from g4k.evaluation.ragas_create_pipeline import RAGASConfig, RAGASCreationPipeline
 
 logger = logging.getLogger(__name__)
 
