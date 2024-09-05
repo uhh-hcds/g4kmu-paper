@@ -28,7 +28,7 @@ class RAGASConfig:
     output_file_path: str
 
 
-class RAGASPipeline:
+class RAGASCreationPipeline:
     """Pipeline for the RAGAS evaluation framework."""
 
     def __init__(

@@ -8,7 +8,7 @@ from langchain_community.llms.ollama import Ollama
 from langchain_huggingface.embeddings import HuggingFaceEmbeddings
 from omegaconf import DictConfig
 
-from g4k.evaluation.ragas_pipeline import RAGASConfig, RAGASPipeline
+from g4k.evaluation.ragas_pipeline import RAGASConfig, RAGASCreationPipeline
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ def main(cfg: DictConfig) -> None:
         model_name=cfg.embedding_model, model_kwargs={"device": "cpu"}
     )
 
-    pipeline = RAGASPipeline(
+    pipeline = RAGASCreationPipeline(
         dataset=cfg.dataset,
         generator_llm=generator_llm,
         critic_llm=critic_llm,
