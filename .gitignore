@@ -24,8 +24,9 @@ __pycache__/
 *.py[cod]
 *.so
 
-# Logs
+# Logs and outputs
 *.log
+src/outputs/*
 
 ## Data folder
 data/
@@ -39,3 +40,8 @@ docker/qdrant/qdrant_store
 # Accept .env 
 !.env
 !.env.secret.example
+
+## Test Notebooks & Python files
+test*.ipynb
+test*.py
+
