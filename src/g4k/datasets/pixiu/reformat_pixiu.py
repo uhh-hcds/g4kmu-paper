@@ -34,12 +34,13 @@ def load_and_prepare_dataset(csv_file: str, dataset_name: str, dataset_split: st
     """Loads the dataset and prepares it for processing."""
     df = load_dataset(dataset_name, split=dataset_split).to_pandas()
 
-    if dataset_name == "TheFinAI/flare-finqa":
-        df = transform_finqa(df)
-    elif dataset_name == "TheFinAI/flare-convfinqa":
-        df = transform_convfinqa(df)
-    else:
-        raise ValueError(f"Dataset {dataset_name} not supported.")
+    match dataset_name:
+        case "TheFinAI/flare-finqa":
+            df = transform_finqa(df)
+        case "TheFinAI/flare-convfinqa":
+            df = transform_convfinqa(df)
+        case _:
+            raise ValueError(f"Dataset {dataset_name} not supported.")
 
     # If CSV exists, merge it with current dataset
     try:
