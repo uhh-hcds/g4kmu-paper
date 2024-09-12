@@ -1,13 +1,10 @@
 """Upload a dataset to Huggingface Datasets Hub."""
 
 import argparse
-import sys
 
 import pandas as pd
 
-sys.path.append("~/genial4kmu")
-
-from src.g4k.shared.huggingface import HuggingfaceDatasetHandler
+from g4k.shared.huggingface import HuggingfaceDatasetHandler
 
 
 def main(args: argparse.Namespace) -> None:
