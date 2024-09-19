@@ -36,7 +36,7 @@ Each folder is named after the main service it provides. The main services are:
 To start a service, you can use the following command:
 
 ```bash
-docker-compose -f docker/<service>/compose.yml up
+docker-compose --env-file .env -f docker/<service>/compose.yaml up
 ```
 
 ### Environment variables
