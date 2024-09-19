@@ -30,6 +30,15 @@ def transform_convfinqa(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def transform_tatqa(df: pd.DataFrame) -> pd.DataFrame:
+    """Transforms the TATQA dataset to the required format."""
+    df["question"] = df["text"]
+    df["sys_prompt"] = df["query"].str.split("Context:", n=1).str[0].fillna("")
+    df["context"] = df["query"].str.split("Context:", n=1).str[1].fillna("")
+    df["answer_de"] = None
+    return df
+
+
 def load_and_prepare_dataset(csv_file: str, dataset_name: str, dataset_split: str) -> pd.DataFrame:
     """Loads the dataset and prepares it for processing."""
     df = load_dataset(dataset_name, split=dataset_split).to_pandas()
@@ -39,6 +48,8 @@ def load_and_prepare_dataset(csv_file: str, dataset_name: str, dataset_split: st
             df = transform_finqa(df)
         case "TheFinAI/flare-convfinqa":
             df = transform_convfinqa(df)
+        case "TheFinAI/flare-tatqa":
+            df = transform_tatqa(df)
         case _:
             raise ValueError(f"Dataset {dataset_name} not supported.")
 
@@ -75,7 +86,7 @@ def translate_text(
 def translate_row(index: int, row: pd.Series, df: pd.DataFrame, translator: Translator) -> None:
     """Translates the question and context of a single row."""
     # Translate question if not already translated
-    cols = ["question_de", "context_de"]
+    cols = ["question_de", "context_de", "answer_de"]
     for col in cols:
         if pd.isna(row[col]):
             try:

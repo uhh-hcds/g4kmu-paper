@@ -20,13 +20,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dataset_name",
         type=str,
-        default="G4KMU/flare-convfinqa-german",
+        default="G4KMU/finqa-german",
         help="The name of the dataset to upload.",
     )
     parser.add_argument(
         "--path",
         type=str,
-        default="~/genial4kmu/data/pixiu/flare-finqa_german_train.csv",
+        default="~/genial4kmu/data/pixiu/finqa_de_train.csv",
         help="The path to the dataset file.",
     )
     parser.add_argument(
