@@ -89,7 +89,7 @@ class RAGASCreationPipeline:
             embeddings=self.embedding_model,
         )
         logger.info(
-            f"Generating test set (N = {test_size}) with following distributions: {distributions}"
+            f"Generating test set (N = {test_size}) with following distributions: {distribution}"
         )
         self.test_results = generator.generate_with_langchain_docs(
             self.dataset,

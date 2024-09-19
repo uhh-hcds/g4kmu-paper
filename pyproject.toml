@@ -11,6 +11,7 @@ dependencies = [
     "httpx",
     "langchain-community",
     "langchain-core==0.2.32",
+    "langchain_huggingface",
     "langchain-openai",
     "langchain==0.2.14",
     "langchain_together",
@@ -40,6 +41,7 @@ dependencies = [
     "uv",
     "pre-commit",
     "hydra-core",
+    "hydra_colorlog",
     "torch==2.3.1+cu121",
 ]
 
