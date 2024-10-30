@@ -16,9 +16,11 @@ critic_llm:
   port: 11434
 embedding_model: sentence-transformers/all-mpnet-base-v2
 subset_percentage: 100
-test_size: 1
+test_size: 400
 distribution:
-  simple: 1
-  reasoning: 0
+  simple: 0.25
+  reasoning: 0.25
+  multi_context: 0.25
+  conditional: 0.25
 with_debug: True
 output_file_path: outputs/${experiment_name}-${now:%H:%M_%d-%m-%Y}/results.csv
