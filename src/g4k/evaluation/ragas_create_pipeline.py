@@ -2,6 +2,7 @@
 
 import logging
 from dataclasses import dataclass
+from typing import Any
 
 from datasets import load_dataset
 from langchain.docstore.document import Document
@@ -9,6 +10,12 @@ from langchain_core.embeddings import Embeddings as LangchainEmbeddings
 from langchain_core.language_models import BaseLanguageModel as LangchainLLM
 from ragas.testset.evolutions import conditional, multi_context, reasoning, simple
 from ragas.testset.generator import TestsetGenerator
+
+from g4k.evaluation.customs import (
+    custom_examples,
+    filter_question_custom_prompt,
+    multi_context_question_prompt_custom_examples,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +78,15 @@ class RAGASCreationPipeline:
         def replace_keys_with_classes(d: dict, key_to_class_map: dict) -> dict:
             return {key_to_class_map.get(k, k): v for k, v in d.items()}
 
+        def replace_prompts(d: dict, custom_examples: list[dict[str, Any]]) -> dict:
+            for k in d:
+                k.question_answer_prompt.examples = custom_examples
+            if multi_context in d:
+                multi_context.multi_context_question_prompt.examples = (
+                    multi_context_question_prompt_custom_examples
+                )
+            return d
+
         key_to_class_map = {
             "simple": simple,
             "reasoning": reasoning,
@@ -78,7 +94,9 @@ class RAGASCreationPipeline:
             "conditional": conditional,
         }
 
-        return replace_keys_with_classes(distribution, key_to_class_map)
+        distribution = replace_keys_with_classes(distribution, key_to_class_map)
+
+        return replace_prompts(distribution, custom_examples)
 
     def generate_test_set(self, test_size: int, distribution: dict, with_debug: bool) -> None:
         """Generate a test set for the RAGAS evaluation framework."""
@@ -88,6 +106,11 @@ class RAGASCreationPipeline:
             self.critic_llm,
             embeddings=self.embedding_model,
         )
+
+        for evolution in distributions:
+            generator.init_evolution(evolution=evolution)
+            evolution.question_filter.filter_question_prompt = filter_question_custom_prompt
+
         logger.info(
             f"Generating test set (N = {test_size}) with following distributions: {distribution}"
         )
