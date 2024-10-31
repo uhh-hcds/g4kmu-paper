@@ -1,7 +1,7 @@
 """Tranform the DAX dataset to a Huggingface dataset."""
 
-from g4k.shared.file_manager import FileManager
-from g4k.shared.huggingface import HuggingfaceDatasetHandler
+from g4k.file_manager import FileManager
+from g4k.huggingface import HuggingfaceDatasetHandler
 
 
 def main() -> None:

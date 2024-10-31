@@ -4,7 +4,7 @@ import argparse
 
 import pandas as pd
 
-from g4k.shared.huggingface import HuggingfaceDatasetHandler
+from g4k.huggingface import HuggingfaceDatasetHandler
 
 
 def main(args: argparse.Namespace) -> None:

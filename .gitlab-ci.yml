@@ -19,10 +19,16 @@ cache: &global_cache
   policy: pull
 
 before_script:
+  - mkdir -p ~/.ssh
+  - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+  - chmod 600 ~/.ssh/id_rsa
+  - ssh-keyscan -H git.dida.do >> ~/.ssh/known_hosts
+  - eval $(ssh-agent -s)
+  - ssh-add ~/.ssh/id_rsa
+  - ssh -T git@git.dida.do
   - python -V
   - python -m venv .venv
   - source .venv/bin/activate
-  - make -B venv
 
 unit_test:
   stage: test
@@ -50,5 +56,5 @@ update_cache:
     - echo "Build OK. Updating cache."
   only:
     changes:
-      - requirements/*
+      - uv.lock
       - .gitlab-ci.yml

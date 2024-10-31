@@ -14,7 +14,7 @@ import requests
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 
-from g4k.shared.file_manager import FileManager
+from g4k.file_manager import FileManager
 
 logger = logging.getLogger(__name__)
 
