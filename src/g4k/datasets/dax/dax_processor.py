@@ -11,6 +11,7 @@ from multiprocessing import Process
 from pathlib import Path
 from typing import Any
 
+from encourage.vector_store import QdrantCustomClient
 from llama_index.core import Document
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.vector_stores.types import BasePydanticVectorStore
@@ -21,8 +22,7 @@ from llama_index.packs.raptor.base import QueryModes
 from tqdm import tqdm
 from transformers import AutoTokenizer
 
-from g4k.shared.file_manager import FileManager
-from g4k.vector_store.qdrant import QdrantCustomClient
+from g4k.file_manager import FileManager
 
 
 def init_models() -> tuple[Ollama, TextEmbeddingsInference, SentenceSplitter]:

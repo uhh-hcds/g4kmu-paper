@@ -6,7 +6,6 @@ import hydra
 from hydra.core.config_store import ConfigStore
 from langchain_community.llms.ollama import Ollama
 from langchain_huggingface.embeddings import HuggingFaceEmbeddings
-from omegaconf import DictConfig
 
 from g4k.evaluation.ragas_create_pipeline import RAGASConfig, RAGASCreationPipeline
 
@@ -17,7 +16,7 @@ cs.store(name="evaluation_ragas", node=RAGASConfig)
 
 
 @hydra.main(version_base=None, config_path="../../../conf/evaluation", config_name="ragas_dax")
-def main(cfg: DictConfig) -> None:
+def main(cfg: RAGASConfig) -> None:
     """Main function for the dataset creation.
 
     Note: The output, including all run-related information, is stored in the outputs folder.

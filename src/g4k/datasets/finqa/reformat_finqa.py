@@ -8,7 +8,7 @@ import pandas as pd
 from googletrans import Translator
 from tqdm import tqdm
 
-from g4k.shared.file_manager import FileManager
+from g4k.file_manager import FileManager
 
 
 def transform_finqa(json_data: str, df_company: pd.DataFrame) -> pd.DataFrame:
