@@ -1,7 +1,8 @@
 # Installation
 
 To start working on this project, clone the repository and make sure
-you have a virtual environment with the correct Python version set up,
+you have a virtual environment with the correct Python version (currently
+requires >= 3.12.4) set up,
 for instance:
 
 ```bash
@@ -20,8 +21,7 @@ Once you activated your python environment, you can install all
 necessary dependencies with
 
 ```bash
-pip install --upgrade pip
-make -B venv
+make sync-all
 ```
 
 ## Docker setup
@@ -59,20 +59,22 @@ If you need to add a requirement, add it to the corresponding section in
 To install it locally, it is enough to run
 
 ```bash
-make -B venv
+make sync-all
 ```
 
 Before commiting, you should update the lockfiles by running
 
 ```bash
-make -B requirements 
+make lock
 ```
 
 If you need any additional tools for local development, such as a
 language server, you list those in the section `[project.optional-dependencies]` in
 `pyproject.toml`. They will be also be installed with the previous command.
 
-Make sure to commit all of the `.lock` files in the `requirements` directory.
+Make sure to commit the `uv.lock` file.
+
+TODO: the following feature doesn't exist any more.
 
 To update all requirements to the newest compatible versions (except
 those which have a pinned package version in `pyproject.toml`), use the
