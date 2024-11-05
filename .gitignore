@@ -12,6 +12,7 @@
 !.gitignore
 !.gitlab-ci.yml
 !.pre-commit-config.yaml
+!.vscode
 
 # User-specific package list
 requirements/extra.txt
@@ -26,7 +27,7 @@ __pycache__/
 
 # Logs and outputs
 *.log
-src/outputs/*
+outputs/*
 
 ## Data folder
 data/

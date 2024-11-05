@@ -1,0 +1,36 @@
+"""Configuration dataclasses for the hydra modules."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Model:
+    """Model configuration."""
+
+    model_name: str
+    model_name_short: str
+    gpu_memory_utilization: float
+    temperature: float
+    max_tokens: int
+    max_model_len: int
+    top_p: float = 0.95
+
+
+@dataclass
+class Dataset:
+    """Dataset configuration."""
+
+    name: str
+    split: str
+    language: str
+
+
+@dataclass
+class Config:
+    """Configuration dataclass for the hydra modules."""
+
+    model: Model
+    dataset: Dataset
+    sys_prompt_path: str
+    output_file_path: str
+    template_name: str

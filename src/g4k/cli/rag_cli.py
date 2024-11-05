@@ -83,7 +83,7 @@ def setup_rag_chain() -> Runnable:
     llm = ChatOpenAI(
         model="meta-llama/Llama-3-8b-chat-hf",
         temperature=0,
-        api_key=SecretStr(api_key),
+        api_key=SecretStr(api_key),  # type: ignore
         base_url="https://api.together.xyz/v1",
     )
 

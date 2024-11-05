@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run QA Evaluation",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/g4k/evaluation/qa_evaluation.py",
+            "args": [],
+            "env": {
+                "CUDA_VISIBLE_DEVICES": "2"
+            },
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run QA Evaluation (dida)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/g4k/evaluation/qa_evaluation.py",
+            "args": [
+                "model=llama-dida"
+            ],
+            "env": {
+                "CUDA_VISIBLE_DEVICES": "1"
+            },
+            "console": "integratedTerminal"
+        }
+    ]
+}

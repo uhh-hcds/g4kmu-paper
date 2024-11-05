@@ -43,6 +43,7 @@ dependencies = [
     "encourage>=0.1.6",
     "pip-licenses>=5.0.0",
     "googletrans>=2.4.0",
+    "datasets==2.16.0",
 ]
 
 
