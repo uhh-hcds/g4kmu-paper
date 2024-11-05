@@ -10,7 +10,7 @@ load_dotenv()  # Load .env
 def get_secret(key: str) -> str:
     """Get secrets saved in env files."""
     current_dir = os.path.dirname(__file__)
-    env_secret_path = os.path.join(current_dir, "../../../.env.secret")
+    env_secret_path = os.path.join(current_dir, "../../.env.secret")
 
     load_dotenv(dotenv_path=env_secret_path)  # Load .env.secret
 

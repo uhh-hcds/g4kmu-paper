@@ -1,0 +1,13 @@
+# conf/config.yaml
+hydra:
+  run:
+    dir: outputs/${now:%H:%M_%d-%m}_${model.model_name_short}
+
+defaults:
+  - model: llama
+  - dataset: finqa
+
+subset: ""
+sys_prompt_path: ./src/g4k/prompts/sys_prompts/finqa.txt
+output_file_path: outputs/${now:%H:%M_%d-%m}_${model.model_name_short}/inference_log.json
+template_name: ./src/g4k/prompts/templates/llama3_finqa.j2
