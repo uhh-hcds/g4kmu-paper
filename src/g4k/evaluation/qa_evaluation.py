@@ -5,8 +5,8 @@ import os
 
 import hydra
 from datasets import Dataset, load_dataset
-from encourage.llm.inference_runner import BatchInferenceRunner
-from encourage.prompts.prompt_collection import PromptCollection
+from encourage.llm import BatchInferenceRunner
+from encourage.prompts import PromptCollection
 from langchain_core.language_models import BaseLLM
 from langfuse.callback import CallbackHandler
 from vllm import LLM, SamplingParams
