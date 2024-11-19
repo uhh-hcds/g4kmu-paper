@@ -36,7 +36,7 @@ locals {
     "${local.region}-docker.pkg.dev",
     "${local.project}",
     "${google_artifact_registry_repository.image_repo_g4k.repository_id}",
-    "mlflow"
+    "mlflow:latest"
   ])
 }
 

@@ -27,8 +27,11 @@ resource "google_cloud_run_service" "main" {
             "?host=/cloudsql/",
             "${local.db_connection}"
           ]),
-          "--default-artifact-root",
-          "gs://${google_storage_bucket.artifact_bucket.name}/artifacts"
+          "--artifacts-destination",
+          "gs://${google_storage_bucket.artifact_bucket.name}/artifacts",
+	  "--serve-artifacts",
+	  "--default-artifact-root", 
+	  "mlflow-artifacts:/"
         ]
         resources {
           limits = { cpu = "1000m", memory = "2Gi" }
