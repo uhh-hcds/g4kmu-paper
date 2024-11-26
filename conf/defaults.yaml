@@ -4,8 +4,9 @@ hydra:
     dir: outputs/${now:%H:%M_%d-%m}_${model.model_name_short}
 
 defaults:
-  - model: llama
+  - model: llama_dida
   - dataset: finqa
+  - mlflow: finqa
 
 subset: ""
 sys_prompt_path: ./src/g4k/prompts/sys_prompts/finqa.txt
