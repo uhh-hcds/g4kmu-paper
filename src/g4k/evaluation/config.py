@@ -26,11 +26,20 @@ class Dataset:
 
 
 @dataclass
+class MLFlowConfig:
+    """MLFlow configuration."""
+
+    experiment_id: str
+    uri: str
+
+
+@dataclass
 class Config:
     """Configuration dataclass for the hydra modules."""
 
     model: Model
     dataset: Dataset
+    mlflow: MLFlowConfig
     sys_prompt_path: str
     output_file_path: str
     template_name: str

@@ -13,6 +13,7 @@ from typing import Any, Callable
 
 import nest_asyncio
 import qdrant_client
+import rich
 import typer
 from langchain_core.messages.system import SystemMessage
 from langchain_core.output_parsers import StrOutputParser
@@ -30,7 +31,6 @@ from llama_index.packs.raptor import RaptorRetriever
 from llama_index.packs.raptor.base import QueryModes
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from pydantic.v1.types import SecretStr
-from rich import print
 
 
 # just turn a list of retrieved documents into a string
@@ -164,7 +164,7 @@ def rag_cli(question: str) -> None:
     """Run the RAG pipeline with CLI input."""
     rag_chain = setup_rag_chain()
     rag_output = rag_chain.invoke({"question": question, "history": []})
-    print(rag_output)
+    rich.print(rag_output)
 
 
 if __name__ == "__main__":
