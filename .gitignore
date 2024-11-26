@@ -44,5 +44,4 @@ docker/qdrant/qdrant_store
 
 ## Test Notebooks & Python files
 test*.ipynb
-test*.py
 
