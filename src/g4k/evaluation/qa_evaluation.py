@@ -8,7 +8,6 @@ import hydra
 import mlflow
 from datasets import load_dataset
 from encourage.llm import BatchInferenceRunner
-from encourage.llm.response import Response
 from encourage.metrics import ExactMatch
 from encourage.prompts import PromptCollection
 from vllm import LLM, SamplingParams
@@ -20,16 +19,6 @@ from g4k.utils import flatten_dict
 
 logger = logging.getLogger(__name__)
 
-
-def process_response(response: Response) -> None:
-    """Process the response object.
-
-    Modifies response object in place.
-    """
-    response.meta_data["original_response"] = response.response
-    response.response = extract_answer(response.response)
-
-
 config_path = str((Path(__file__).parents[3] / "conf").resolve())
 
 
@@ -37,7 +26,7 @@ config_path = str((Path(__file__).parents[3] / "conf").resolve())
 def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     # Load dataset from Huggingface
-    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()[:10]
+    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
 
     # prepare prompt collection
     q, c, a = (
@@ -48,17 +37,16 @@ def main(cfg: Config) -> None:
     contexts = [{"context": context} for context in qa_dataset[c]]
     user_prompts = qa_dataset[q]
 
-    sys_prompt = FileManager(cfg.sys_prompt_path).read()
+    sys_prompt = FileManager(cfg.sys_prompt_path).load_yaml()
     prompt_collection = PromptCollection.create_prompts(
-        sys_prompts=sys_prompt,
+        sys_prompts=sys_prompt["round1"],
         user_prompts=user_prompts,
         contexts=contexts,
         template_name=cfg.template_name,
         # convert to string prevents Nones
-        meta_datas=[{"reference_answer": x} for x in qa_dataset[a].astype(str).values],
+        meta_datas=[{"reference_answer": str(x)} for x in qa_dataset[a]],
     )
 
-    # the following line sets which GPU to use; vLLM has to use this global variable
     llm = LLM(
         model=cfg.model.model_name,
         gpu_memory_utilization=cfg.model.gpu_memory_utilization,
@@ -80,8 +68,21 @@ def main(cfg: Config) -> None:
 
         responses = runner.run(prompt_collection)
 
-        for response in responses:
-            process_response(response)
+        # Round 2
+        user_prompts = [response.response for response in responses]
+        prompt_collection2 = PromptCollection.create_prompts(
+            sys_prompts=sys_prompt["round2"],
+            user_prompts=user_prompts,
+            # TODO: the next line can be removed when the bug in `encourage` is fixed
+            contexts=[{} for _ in user_prompts],
+            template_name=cfg.template_name,
+        )
+
+        responses2 = runner.run(prompt_collection2)
+
+        for response, response2 in zip(responses, responses2):
+            response.meta_data["original_response"] = response.response
+            response.response = extract_answer(response2.response)
 
         # Save the output to hydra folder
         json_dump = [response.to_dict() for response in responses.response_data]
