@@ -18,7 +18,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/src/g4k/evaluation/qa_evaluation.py",
             "args": [
-                "model=llama-dida"
+                "model=llama_dida"
             ],
             "env": {
                 "CUDA_VISIBLE_DEVICES": "1"
