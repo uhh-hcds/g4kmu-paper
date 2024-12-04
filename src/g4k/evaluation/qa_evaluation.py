@@ -8,11 +8,11 @@ import hydra
 import mlflow
 from datasets import load_dataset
 from encourage.llm import BatchInferenceRunner
-from encourage.metrics import ExactMatch
 from encourage.prompts import PromptCollection
 from vllm import LLM, SamplingParams
 
 from g4k.evaluation.config import Config
+from g4k.evaluation.number_match import NumberMatch
 from g4k.evaluation.postprocessing import extract_answer
 from g4k.file_manager import FileManager
 from g4k.utils import flatten_dict
@@ -30,16 +30,17 @@ def main(cfg: Config) -> None:
 
     # prepare prompt collection
     q, c, a = (
-        ("question", "context", "answer")
+        ("question", "context", "program_answer")
         if cfg.dataset.language == "en"
-        else ("question_de", "context_de", "answer_de")
+        else ("question_de", "context_de", "program_answer")
     )
     contexts = [{"context": context} for context in qa_dataset[c]]
     user_prompts = qa_dataset[q]
 
     sys_prompt = FileManager(cfg.sys_prompt_path).load_yaml()
+    round1 = "round1" if cfg.dataset.language == "en" else "round1_de"
     prompt_collection = PromptCollection.create_prompts(
-        sys_prompts=sys_prompt["round1"],
+        sys_prompts=sys_prompt[round1],
         user_prompts=user_prompts,
         contexts=contexts,
         template_name=cfg.template_name,
@@ -57,7 +58,7 @@ def main(cfg: Config) -> None:
     )
     runner = BatchInferenceRunner(llm, sampling_params)
 
-    metric = ExactMatch()
+    metric = NumberMatch()
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
     mlflow.set_experiment(experiment_name=cfg.mlflow.experiment_id)
@@ -82,17 +83,21 @@ def main(cfg: Config) -> None:
 
         for response, response2 in zip(responses, responses2):
             response.meta_data["original_response"] = response.response
+            response.meta_data["round2_sys_prompt"] = response2.sys_prompt
             response.response = extract_answer(response2.response)
+
+        result = metric(responses)
+        for response, score in zip(responses, result.raw):
+            response.meta_data["number_match_score"] = score
 
         # Save the output to hydra folder
         json_dump = [response.to_dict() for response in responses.response_data]
         FileManager(cfg.output_file_path).dump_json(json_dump)
 
         # Do printing
-        result = metric(responses)
         mlflow.log_metric(metric.name, result.score)
         mlflow.log_text(json.dumps(json_dump, ensure_ascii=True), "responses.json")
-        print(f"result={result}")
+        print(f"result={result.score}")
 
 
 if __name__ == "__main__":
