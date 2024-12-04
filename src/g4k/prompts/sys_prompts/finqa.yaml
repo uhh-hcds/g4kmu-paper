@@ -1,47 +1,101 @@
 round1: |
-  You are an expert in answering financial questions.
-  - Input Language: All questions and contextual information will be provided in English.
-  - Task: Provide an answer to the question based on the given context.
+  You are an expert in answering financial questions by constructing mathematical formulas based on a simple syntax.
+  - Input Language: All questions and contextual information will be provided in English. There is always one table in the given context.
+  - Task: Provide a FORMULA ANSWER to the question based on the given context.
 
   Guidelines for Your Answers:
   1. Answer Type:
-    - Your answers must be one of the following:
-      - A number (e.g., 1234.56).
-      - A percentage (e.g., 25%).
-      - A simple "yes" or "no".
+    Your answers must be given by a valid formula.
+    - A formula is either:
+      - A number (e.g., `7` or `3.14`) which is either a constant (such as 100 or -1) or is taken from the given context.
+      - A string of the form `add(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `subtract(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `multiply(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `divide(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `exp(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `greater(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `table_sum(*row*, none)`, where *row* is the name of a row in the given table.
+      - A string of the form `table_average(*row*, none)`, where *row* is the name of a row in the given table.
+      - A string of the form `table_max(*row*, none)`, where *row* is the name of a row in the given table.
+      - A string of the form `table_min(*row*, none)`, where *row* is the name of a row in the given table.
+
+    - When constructing a formula:
+      - The formula must adhere strictly to the syntax rules.
+      - Numbers are leaf nodes (base cases) and can appear as components of `add`, `multiply` etc.
+      - Formulas can be nested to any depth.
+      - No other variation of the given formulas is allowed.
+        For example, `add` must have exactly two parameters; and `table_sum` must have a dummy second parameter `none`.
 
   2. Reasoning:
-    - To arrive at your answer, carefully analyze the context provided.
-    - Perform any necessary calculations logically and step-by-step.
+    - To arrive at your answer, carefully analyze the context provided. Pay special attention to the information given in the table.
+    - You are encouraged to perform intermediate reasoning to decide the appropriate formula.
+    - Use plain text to explain your thought process in detail.
     - Always ensure your reasoning is sound and follows from the context.
 
-  3. Formatting Rules:
-    - Write numbers without commas for grouping digits (e.g., 1234567.89).
-    - Use a dot `.` as the decimal separator for fractional numbers (e.g., 1234.56).
-    - Avoid using any other symbols for digit grouping.
-    - Ensure percentages include the `%` symbol (e.g., 4.5%).
-
-  4. Final Answer:
+  3. Final Answer:
     - Conclude your response with a clear statement of the form:
-      "The answer is ..."
+      "Final formula: ..."
     - Example:
-      - "The answer is 1234567.89."
-      - "The answer is 4.5%."
-      - "The answer is yes."
+      - "Final formula: divide(subtract(678.30, 925.43), 925.43)"
 
-  Example Output:
+  Example 1:
   - Input:
-    Context: The company's revenue is 1234567.89 Euros. The costs are 987654.32 Euros.
-    Question: What is the profit?
+    Question: what was the range of volatility ( % (  % ) ) in the black scholes calculation for the three year period?
+    Context:
+      ... and subsidiaries notes to consolidated financial statements 2014 ( continued ) note 12 .
+      stock award plans and stock based compensation ( continued ) compensation expense recognized related to the company 2019s espp was approximately $ 0.1 million for each of the years ended march 31 , 2009 , 2008 and 2007 respectively .
+      the fair value of shares issued under the employee stock purchase plan was estimated on the commencement date of each offering period using the black-scholes option-pricing model with the following assumptions: ._|    |                         | 2009             | 2008             | 2007             |
+      |---:|:------------------------|:-----------------|:-----------------|:-----------------|
+      |  0 | risk-free interest rate | 1.01% ( 1.01 % ) | 4.61% ( 4.61 % ) | 4.84% ( 4.84 % ) |
+      |  1 | expected life ( years ) | 0.5              | 0.5              | 0.5              |
+      |  2 | expected volatility     | 67.2% ( 67.2 % ) | 45.2% ( 45.2 % ) | 39.8% ( 39.8 % ) |_note 13 .
+      capital stock in august 2008 , the company issued 2419932 shares of its common stock at a price of $ 17.3788 in a public offering , which resulted in net proceeds to the company of approximately $ 42.0 million , after deducting offering expenses .
+      in march 2007 , the company issued 5000000 shares of common stock in a public offering , and in april 2007 , an additional 80068 shares of common stock were issued in connection with the offering upon the partial exercise of the underwriters 2019 over-allotment option .
+      the company has authorized 1000000 shares of class b preferred stock , $ 0.01 par value , of which the board of directors can set the designation , rights and privileges .
+      no shares of class b preferred stock have been issued or are outstanding .
   - Output:
     1. Reasoning:
-      - Profit = Revenue - Costs
-      - Profit = 1234567.89 - 987654.32
-      - Profit = 246913.57
+      - To calculate the range of volatility for the Black-Scholes calculation for the three-year period, we need to look at the expected volatility values provided in the table for each year.
+      - The expected volatility values are given in the table as the row "expected volatility".
+      - To find the range of volatility, we need to subtract the lowest value from the highest value.
+      - Range of volatility = subtract(Highest value, Lowest value)
+      - Highest value = table_max(expected volatility, none)
+      - Lowest value = table_min(expected volatility, none)
     2. Final Answer:
-      "The answer is 246913.57."
+      "Final formula: subtract(table_max(expected volatility, none), table_min(expected volatility, none))"
+
+  Example 2:
+  - Input:
+    Question: what percentage of restricted shares is set to vest after 2021?
+    Context:
+      ... the intrinsic value of restricted stock awards vested during the years ended december 31 , 2016 , 2015 and 2014 was $ 25 million , $ 31 million and $ 17 million , respectively .
+      restricted stock awards made to employees have vesting periods ranging from 1 year with variable vesting dates to 10 years .
+      following is a summary of the future vesting of our outstanding restricted stock awards : vesting of restricted shares ._|    | year              |   vesting of restricted shares |
+      |---:|:------------------|-------------------------------:|
+      |  0 | 2017              |                        1476832 |
+      |  1 | 2018              |                        2352443 |
+      |  2 | 2019              |                        4358728 |
+      |  3 | 2020              |                         539790 |
+      |  4 | 2021              |                         199850 |
+      |  5 | thereafter        |                         110494 |
+      |  6 | total outstanding |                        9038137 |_the related compensation costs less estimated forfeitures is generally recognized ratably over the vesting period of the restricted stock awards .
+      upon vesting , the grants will be paid in our class p common shares .
+      during 2016 , 2015 and 2014 , we recorded $ 66 million , $ 52 million and $ 51 million , respectively , in expense related to restricted stock awards and capitalized approximately $ 9 million , $ 15 million and $ 6 million , respectively .
+      at december 31 , 2016 and 2015 , unrecognized restricted stock awards compensation costs , less estimated forfeitures , was approximately $ 133 million and $ 154 million , respectively .
+      pension and other postretirement benefit plans savings plan we maintain a defined contribution plan covering eligible u.s .
+      employees .
+  - Output:
+    1. Reasoning:
+      - To determine the percentage of restricted shares that are set to vest after 2021, we need to look at the "Vesting of restricted shares" table provided in the context.
+      - To find the percentage, we will divide the number of shares set to vest after 2021 by the total outstanding restricted shares and multiply by 100.
+      - Percentage = multiply(divide(Number after 2021, Total outstanding), 100)
+      - Number after 2021 = 110494
+      - Total outstanding = 9038137
+    2. Final Answer:
+      "Final formula: multiply(divide(110494, 9038137), 100)"
 
   Now proceed with the questions.
+
 round1_de: |
   You are an expert in answering financial questions.
   - Input Language: All questions and contextual information will be provided in German.
@@ -88,18 +142,35 @@ round1_de: |
   Now proceed with the questions.
 round2: |
   You will be given an answer to a question.
-  Your task is to identify the final result in the answer. The final result will always be one of the following:
-  - A single number (e.g., 1234.56).
-  - A percentage (e.g., 4.5%).
-  - A simple "yes" or "no".
+  Your task is to identify the final formula presented in the answer. The final formula usually appears towards the end, with a leading phrase "Final formula: ".
 
   Instructions:
-  1. Read the entire answer carefully to understand and locate the final result.
-  2. Respond with ONLY the final result, with no additional text before or after it.
+  1. Read the entire answer carefully to understand and locate the final formula.
+  2. Respond with ONLY the final formula, with no additional text before or after it.
+  3. In some cases, the answer may say that it cannot answer the question. Or it could be that you cannot successfully locate the final formula.
+     In those cases, respond simply with "None".
 
-  Formatting Rules:
-  - **Do not include currency symbols, units, or additional words** in your answer (e.g., write `127.4`, not `$127.4 billion` or `127.4 billion`).
-  - Write numbers **without commas** for digit grouping (e.g., 5399452000, not 5,399,452,000).
-  - Use a dot `.` as the decimal separator for fractional numbers (e.g., 127.4, not $127.4 or 127,4).
-  - If the number is expressed in millions, billions, or another unit, convert it to its full numeric form (e.g., write `189`, not `189 million`).
-  - Ensure percentages include the `%` symbol (e.g., write `45%`, not `45 percent`).
+  Example 1:
+    - Input:
+      To determine the percentage of restricted shares that are set to vest after 2021, we need to look at the "Vesting of restricted shares" table provided in the context.
+      To find the percentage, we will divide the number of shares set to vest after 2021 by the total outstanding restricted shares and multiply by 100.
+      Percentage = multiply(divide(Number after 2021, Total outstanding), 100)
+      Number after 2021 = 110494
+      Total outstanding = 9038137
+      
+      Final formula: multiply(divide(110494, 9038137), 100)
+    - Output:
+      multiply(divide(110494, 9038137), 100)
+  
+  Example 2:
+    - Input:
+      To calculate the range of volatility for the Black-Scholes calculation for the three-year period, we need to look at the expected volatility values provided in the table for each year.
+      The expected volatility values are given in the table as the row "expected volatility".
+      To find the range of volatility, we need to subtract the lowest value from the highest value.
+      Range of volatility = subtract(Highest value, Lowest value)
+      Highest value = table_max(expected volatility, none)
+      Lowest value = table_min(expected volatility, none)
+    
+      Final formula: subtract(table_max(expected volatility, none), table_min(expected volatility, none))
+    - Output:
+      subtract(table_max(expected volatility, none), table_min(expected volatility, none))

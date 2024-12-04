@@ -52,6 +52,31 @@ def compute_score(pd: str, gt: str) -> bool:
     return False
 
 
+def compute_exact_score(pd: str, gt: str) -> bool:
+    """Given two strings pd and gt, find out whether pd is a correct answer to gt.
+
+    Assume that gt is in correct format, i.e. either 'yes' 'no' or represents a float.
+    """
+    if pd == "None":
+        return False
+    if gt in ["yes", "no"]:
+        return gt == pd
+    gt_num = float(gt)
+    pd_num = float(pd)
+    gt_abs = abs(gt_num)
+    pd_abs = abs(pd_num)
+    if gt_abs < EPSILON:
+        return pd_abs < EPSILON
+    if pd_abs < EPSILON:
+        return False
+    quotient = pd_abs / gt_abs
+    quotient *= 0.1 ** math.floor(math.log10(quotient))
+    # quotient should be around 1 or 10
+    if quotient > 5:
+        quotient *= 0.1
+    return abs(quotient - 1) < EPSILON
+
+
 class NumberMatch(Metric):
     """Computes the exact match for the generated answers."""
 
@@ -70,7 +95,7 @@ class NumberMatch(Metric):
         for r in responses:
             pd = r.response
             gt = r.meta_data["reference_answer"]
-            scores.append(int(compute_score(pd, gt)))
+            scores.append(int(compute_exact_score(pd, gt)))
 
         score = 100.0 * sum(scores) / len(scores) if scores else 0.0
         return MetricOutput(score=score, raw=scores)
