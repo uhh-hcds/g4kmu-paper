@@ -56,11 +56,12 @@ def compute_exact_score(pd: str, gt: str) -> bool:
     """Given two strings pd and gt, find out whether pd is a correct answer to gt.
 
     Assume that gt is in correct format, i.e. either 'yes' 'no' or represents a float.
+    Assume that pd is either 'yes' 'no' or represents a float, or 'None'.
     """
-    if pd == "None":
-        return False
     if gt in ["yes", "no"]:
         return gt == pd
+    if pd in ["yes", "no", "None"]:
+        return False
     gt_num = float(gt)
     pd_num = float(pd)
     gt_abs = abs(gt_num)
