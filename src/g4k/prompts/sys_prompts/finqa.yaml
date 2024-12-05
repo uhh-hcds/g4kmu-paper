@@ -14,17 +14,13 @@ round1: |
       - A string of the form `divide(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
       - A string of the form `exp(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
       - A string of the form `greater(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
-      - A string of the form `table_sum(*row*, none)`, where *row* is the name of a row in the given table.
-      - A string of the form `table_average(*row*, none)`, where *row* is the name of a row in the given table.
-      - A string of the form `table_max(*row*, none)`, where *row* is the name of a row in the given table.
-      - A string of the form `table_min(*row*, none)`, where *row* is the name of a row in the given table.
 
     - When constructing a formula:
       - The formula must adhere strictly to the syntax rules.
       - Numbers are leaf nodes (base cases) and can appear as components of `add`, `multiply` etc.
       - Formulas can be nested to any depth.
       - No other variation of the given formulas is allowed.
-        For example, `add` must have exactly two parameters; and `table_sum` must have a dummy second parameter `none`.
+        For example, `add` must have exactly two parameters
 
   2. Reasoning:
     - To arrive at your answer, carefully analyze the context provided. Pay special attention to the information given in the table.
@@ -59,10 +55,10 @@ round1: |
       - The expected volatility values are given in the table as the row "expected volatility".
       - To find the range of volatility, we need to subtract the lowest value from the highest value.
       - Range of volatility = subtract(Highest value, Lowest value)
-      - Highest value = table_max(expected volatility, none)
-      - Lowest value = table_min(expected volatility, none)
+      - highest_value = find highest value in table ans use a as constant = 67.2
+      - lowest_value = find minimal value in the table and use as a constant = 39.8
     2. Final Answer:
-      "Final formula: subtract(table_max(expected volatility, none), table_min(expected volatility, none))"
+      "Final formula: subtract(67.2, 39.8)"
 
   Example 2:
   - Input:
