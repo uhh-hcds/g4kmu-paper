@@ -8,11 +8,13 @@ import hydra
 import mlflow
 from datasets import load_dataset
 from encourage.llm import BatchInferenceRunner
+from encourage.metrics import NumberMatch
 from encourage.prompts import PromptCollection
+from encourage.prompts.context import Context
+from encourage.prompts.meta_data import MetaData
 from vllm import LLM, SamplingParams
 
 from g4k.evaluation.config import Config
-from g4k.evaluation.number_match import NumberMatch
 from g4k.evaluation.postprocessing import extract_answer
 from g4k.file_manager import FileManager
 from g4k.utils import flatten_dict
@@ -26,16 +28,17 @@ config_path = str((Path(__file__).parents[3] / "conf").resolve())
 def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     # Load dataset from Huggingface
-    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
+    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas().head(1)
 
     # prepare prompt collection
-    q, c, a = (
+    question, context, answer = (
         ("question", "context", "program_answer")
         if cfg.dataset.language == "en"
         else ("question_de", "context_de", "program_answer")
     )
-    contexts = [{"context": context} for context in qa_dataset[c]]
-    user_prompts = qa_dataset[q]
+    contexts = [Context.from_prompt_vars({"context": context}) or context in qa_dataset[context]]
+    meta_datas = [MetaData({"reference_answer": x}) for x in qa_dataset[answer]]
+    user_prompts = qa_dataset[question]
 
     sys_prompt = FileManager(cfg.sys_prompt_path).load_yaml()
     round1 = "round1" if cfg.dataset.language == "en" else "round1_de"
@@ -43,9 +46,8 @@ def main(cfg: Config) -> None:
         sys_prompts=sys_prompt[round1],
         user_prompts=user_prompts,
         contexts=contexts,
+        meta_datas=meta_datas,
         template_name=cfg.template_name,
-        # convert to string prevents Nones
-        meta_datas=[{"reference_answer": str(x)} for x in qa_dataset[a]],
     )
 
     llm = LLM(
@@ -58,7 +60,6 @@ def main(cfg: Config) -> None:
     )
     runner = BatchInferenceRunner(llm, sampling_params)
 
-    metric = NumberMatch()
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
     mlflow.set_experiment(experiment_name=cfg.mlflow.experiment_id)
@@ -74,8 +75,6 @@ def main(cfg: Config) -> None:
         prompt_collection2 = PromptCollection.create_prompts(
             sys_prompts=sys_prompt["round2"],
             user_prompts=user_prompts,
-            # TODO: the next line can be removed when the bug in `encourage` is fixed
-            contexts=[{} for _ in user_prompts],
             template_name=cfg.template_name,
         )
 
@@ -86,6 +85,7 @@ def main(cfg: Config) -> None:
             response.meta_data["round2_sys_prompt"] = response2.sys_prompt
             response.response = extract_answer(response2.response)
 
+        metric = NumberMatch()
         result = metric(responses)
         for response, score in zip(responses, result.raw):
             response.meta_data["number_match_score"] = score

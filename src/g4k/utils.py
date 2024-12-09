@@ -55,6 +55,8 @@ def flatten_dict(config: dict | Config) -> dict[str, str | int | float]:
         float or bool.
     """
     hparams = {
-        f"{key}{k}": v for key, value in config.items() for k, v in _process_values(value).items()  # type: ignore
+        f"{key}{k}": v
+        for key, value in config.items()
+        for k, v in _process_values(value).items()  # type: ignore
     }
     return hparams
