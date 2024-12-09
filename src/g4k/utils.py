@@ -1,6 +1,7 @@
 """Utilities for g4k."""
 
 import os
+from dataclasses import asdict, is_dataclass
 from typing import Any
 
 from dotenv import load_dotenv
@@ -48,15 +49,19 @@ def _process_values(value: Any) -> dict[str, str | int | float]:
 def flatten_dict(config: dict | Config) -> dict[str, str | int | float]:
     """Convert a nested config to a flat dictionary suitable for TensorBoard logging.
 
-    :param config: A dict instance
+    :param config: A dict or Config instance
     :return: A flat dictionary with keys of the form
         "outer_middle_inner".
     :raises ValueError: If values of config are not of type str, int,
         float or bool.
     """
-    hparams = {
-        f"{key}{k}": v
-        for key, value in config.items()
-        for k, v in _process_values(value).items()  # type: ignore
+    # Convert Config to a dictionary if it is a dataclass
+    if is_dataclass(config):
+        config = asdict(config)
+    elif not isinstance(config, dict):
+        raise ValueError("The provided config must be a dictionary or a dataclass.")
+
+    # Flatten the dictionary
+    return {
+        f"{key}{k}": v for key, value in config.items() for k, v in _process_values(value).items()
     }
-    return hparams
