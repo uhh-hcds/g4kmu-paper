@@ -2,12 +2,15 @@
 
 import logging
 
+from g4k.datasets.finqa.finqa_parser import FinQAParser
+
 logger = logging.getLogger(__name__)
 
 
-def extract_answer(response_text: None | str) -> str:
+def extract_answer(response_text: str, table: str) -> str:
     """Extract the answer from the response text."""
-    if not isinstance(response_text, str):
-        logger.warning("warning: response text is not a string.")
-        return "unknown"
-    return response_text.strip("\n")
+    try:
+        program_answer = FinQAParser(response_text, table).program_answer
+    except (TypeError, ValueError):
+        program_answer = "None"
+    return program_answer
