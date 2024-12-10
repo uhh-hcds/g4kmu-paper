@@ -69,36 +69,34 @@ class FinQAParser:
             return res  # type: ignore
         raise ValueError(f"cannot find row {row_name}.")
 
-    def parse_prog(self, beg: int) -> tuple[float | bool, int]:
+    def parse_prog(self, beg: int = 0) -> tuple[float | bool, int]:
         """Parse a program recursively from index `beg`."""
         prog = self.program_solution
         for op, func in FinQAParser.ops:
+            op += "("
             if not prog.startswith(op, beg):
                 continue
             beg += len(op)
-            if prog[beg] != "(":
-                raise ValueError("missing (")
-            num1, beg = self.parse_prog(beg + 1)
+            num1, beg = self.parse_prog(beg)
             if type(num1) is not float:
                 raise TypeError("num1 not float")
-            if prog[beg : beg + 2] != ", ":
+            if not prog.startswith(", ", beg):
                 raise ValueError("missing ,")
             num2, beg = self.parse_prog(beg + 2)
             if type(num2) is not float:
                 raise TypeError("num2 not float")
-            if prog[beg] != ")":
+            if not prog.startswith(")", beg):
                 raise ValueError("missing )")
             return func(num1, num2), beg + 1
 
         for t_op, t_func in FinQAParser.t_ops:
+            t_op += "("
             if not prog.startswith(t_op, beg):
                 continue
             beg += len(t_op)
-            if prog[beg] != "(":
-                raise ValueError("missing (")
-            ind = prog.find(",", beg + 1)
-            name, beg = prog[beg + 1 : ind], ind
-            if prog[beg : beg + 7] != ", none)":
+            ind = prog.find(",", beg)
+            name, beg = prog[beg:ind], ind
+            if not prog.startswith(", none)", beg):
                 raise ValueError("missing none")
             return t_func(self.read_table(name)), beg + 7
 
