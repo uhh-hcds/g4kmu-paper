@@ -46,7 +46,7 @@ def _process_values(value: Any) -> dict[str, str | int | float]:
         raise ValueError(f"Can not convert value {value} to scalar") from e
 
 
-def flatten_dict(config: dict | Config) -> dict[str, str | int | float]:
+def flatten_dict(config: dict | Config | Any) -> dict[str, str | int | float]:
     """Convert a nested config to a flat dictionary suitable for TensorBoard logging.
 
     :param config: A dict or Config instance
@@ -57,9 +57,12 @@ def flatten_dict(config: dict | Config) -> dict[str, str | int | float]:
     """
     # Convert Config to a dictionary if it is a dataclass
     if is_dataclass(config):
-        config = asdict(config)
+        config = asdict(config)  # type: ignore
     elif not isinstance(config, dict):
-        raise ValueError("The provided config must be a dictionary or a dataclass.")
+        try:
+            config = dict(config)
+        except TypeError:
+            raise ValueError("The provided config must be a dictionary or a dataclass.") from None
 
     # Flatten the dictionary
     return {
