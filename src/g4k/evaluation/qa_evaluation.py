@@ -27,7 +27,7 @@ def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     # Load dataset from Huggingface
     # no need to convert to pandas - use load_dataset(...).select(range(10)) if needed
-    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split)
+    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split)  # .select(range(10))
 
     # prepare prompt collection
     q, c, a = (
@@ -86,7 +86,7 @@ def main(cfg: Config) -> None:
             response.meta_data["original_response"] = response.response
             response.meta_data["round2_sys_prompt"] = response2.sys_prompt
             response.meta_data["program_solution"] = data["program_solution"]
-            extracted_response = response2.response.strip("\n")
+            extracted_response = response2.response.strip()
             response.meta_data["extracted_response"] = extracted_response
             response.response = extract_answer(extracted_response, data["table"])
 
