@@ -31,7 +31,8 @@ def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     enable_mlflow_tracing()
     # Load dataset from Huggingface
-    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
+    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split)
+
     # prepare prompt collection
     question, context, answer = (
         ("question", "context", "program_answer")
@@ -87,15 +88,18 @@ def main(cfg: Config) -> None:
 
             responses2 = runner.run(prompt_collection2)
 
-        for response, response2 in zip(responses, responses2):
+        for response, response2, data in zip(responses, responses2, qa_dataset):
             response.meta_data["original_response"] = response.response
             response.meta_data["round2_sys_prompt"] = response2.sys_prompt
-            response.response = extract_answer(response2.response)
+            response.meta_data["program_solution"] = data["program_solution"]
+            extracted_response = response2.response.strip("\n")
+            response.meta_data["extracted_response"] = extracted_response
+            response.response = extract_answer(extracted_response, data["table"])
 
         metric = NumberMatch()
         result = metric(responses)
         for response, score in zip(responses, result.raw):
-            response.meta_data["number_match_score"] = score
+            response.meta_data["number_exact_match_score"] = score
 
         # Save the output to hydra folder
         json_dump = [flatten_dict(response.to_dict()) for response in responses.response_data]
