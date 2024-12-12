@@ -28,6 +28,7 @@ __pycache__/
 # Logs and outputs
 *.log
 outputs/*
+mlruns/*
 
 ## Data folder
 data/
