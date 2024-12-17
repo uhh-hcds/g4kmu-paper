@@ -60,6 +60,7 @@ def main(cfg: Config) -> None:
         model=cfg.model.model_name,
         gpu_memory_utilization=cfg.model.gpu_memory_utilization,
         max_model_len=cfg.model.max_model_len,
+        tensor_parallel_size=2,
     )
     sampling_params = SamplingParams(
         temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens
@@ -82,7 +83,6 @@ def main(cfg: Config) -> None:
             prompt_collection2 = PromptCollection.create_prompts(
                 sys_prompts=sys_prompt["round2"],
                 user_prompts=user_prompts,
-                meta_datas=meta_datas,
                 template_name=cfg.template_name,
             )
 

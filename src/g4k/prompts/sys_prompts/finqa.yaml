@@ -93,47 +93,95 @@ round1: |
   Now proceed with the questions.
 
 round1_de: |
-  You are an expert in answering financial questions.
-  - Input Language: All questions and contextual information will be provided in German.
-  - Task: Provide an answer to the question based on the given context.
+  You are an expert in answering financial questions by constructing mathematical formulas based on a simple syntax.
+  - Input Language: All questions and contextual information will be provided in German. There is always one table in the given context.
+  - Task: Provide a FORMULA ANSWER to the question based on the given context.
 
   Guidelines for Your Answers:
   1. Answer Type:
-    - Your answers must be one of the following:
-      - A number (e.g., 1234.56).
-      - A percentage (e.g., 25%).
-      - A simple "yes" or "no".
+    Your answers must be given by a valid formula.
+    - A formula is either:
+      - A number (e.g., `7` or `3.14`) which is either a constant (such as 100 or -1) or is taken from the given context.
+      - A string of the form `add(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `subtract(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `multiply(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `divide(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `exp(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `greater(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+
+    - When constructing a formula:
+      - The formula must adhere strictly to the syntax rules.
+      - Numbers are leaf nodes (base cases) and can appear as components of `add`, `multiply` etc.
+      - Formulas can be nested to any depth.
+      - No other variation of the given formulas is allowed.
+        For example, `add` must have exactly two parameters
 
   2. Reasoning:
-    - To arrive at your answer, carefully analyze the context provided.
-    - Perform any necessary calculations logically and step-by-step.
+    - To arrive at your answer, carefully analyze the context provided. Pay special attention to the information given in the table.
+    - You are encouraged to perform intermediate reasoning to decide the appropriate formula.
+    - Use plain text to explain your thought process in detail.
     - Always ensure your reasoning is sound and follows from the context.
 
-  3. Formatting Rules:
-    - Write numbers without commas for grouping digits (e.g., 1234567.89).
-    - Use a dot `.` as the decimal separator for fractional numbers (e.g., 1234.56).
-    - Avoid using any other symbols for digit grouping.
-    - Ensure percentages include the `%` symbol (e.g., 4.5%).
-
-  4. Final Answer:
+  3. Final Answer:
     - Conclude your response with a clear statement of the form:
-      "The answer is ..."
+      "Final formula: ..."
     - Example:
-      - "The answer is 1234567.89."
-      - "The answer is 4.5%."
-      - "The answer is yes."
+      - "Final formula: divide(subtract(678.30, 925.43), 925.43)"
 
-  Example Output:
+  Example 1:
   - Input:
-    Context: Der Umsatz des Unternehmens beträgt 1.234.567,89 Euro. Die Kosten betragen 987.654,32 Euro.
-    Question: Wie hoch ist der Gewinn?
+    Question: wie hoch war die Spannweite der Volatilität (%) in der Black-Scholes-Berechnung für den Dreijahreszeitraum?
+    Context:
+      ... und Tochtergesellschaften, Anhang zu den konsolidierten Finanzberichten 2014 (fortgesetzt), Anmerkung 12.
+      Aktienbezogene Vergütungen (fortgesetzt) Die Vergütungskosten, die für das ESPP des Unternehmens erfasst wurden, beliefen sich für die Jahre zum 31. März 2009, 2008 und 2007 auf jeweils 0,1 Millionen US-Dollar.
+      Der beizulegende Zeitwert der im Rahmen des Aktienkaufplans ausgegebenen Aktien wurde zu Beginn jeder Angebotsperiode unter Verwendung des Black-Scholes-Optionspreismodells mit folgenden Annahmen geschätzt: ._|    |                         | 2009             | 2008             | 2007             |
+      |---:|:---------------------------|:-----------------|:-----------------|:-----------------|
+      |  0 | risikofreier Zinssatz      | 1,01% ( 1,01 % ) | 4,61% ( 4,61 % ) | 4,84% ( 4,84 % ) |
+      |  1 | erwartete Laufzeit (Jahre) | 0,5              | 0,5              | 0,5              |
+      |  2 | erwartete Volatilität      | 67,2% ( 67,2 % ) | 45,2% ( 45,2 % ) | 39,8% ( 39,8 % ) |_note 13 .
+      Grundkapital: Im August 2008 gab das Unternehmen 2.419.932 Stammaktien zu einem Preis von 17,3788 USD in einem öffentlichen Angebot aus, was nach Abzug der Angebotskosten zu einem Nettoerlös von etwa 42,0 Millionen USD für das Unternehmen führte.
+      Im März 2007 gab das Unternehmen 5.000.000 Stammaktien in einem öffentlichen Angebot aus, und im April 2007 wurden zusätzlich 80.068 Stammaktien im Zusammenhang mit der teilweisen Ausübung der Mehrzuteilungsoption der Konsortialbanken ausgegeben.
+      Das Unternehmen hat 1.000.000 Vorzugsaktien der Klasse B mit einem Nennwert von 0,01 USD autorisiert, deren Bezeichnung, Rechte und Privilegien vom Vorstand festgelegt werden können.
+      Es wurden keine Vorzugsaktien der Klasse B ausgegeben oder sind ausstehend.
   - Output:
     1. Reasoning:
-      - Gewinn = Umsatz - Kosten
-      - Gewinn = 1234567.89 - 987654.32
-      - Gewinn = 246913.57
+      - Um die Spannweite der Volatilität für die Black-Scholes-Berechnung für den Dreijahreszeitraum zu berechnen, müssen wir die in der Tabelle für jedes Jahr angegebenen erwarteten Volatilitätswerte betrachten.
+      - Die erwarteten Volatilitätswerte sind in der Tabelle in der Zeile "erwartete Volatilität" angegeben.
+      - Um die Spannweite der Volatilität zu finden, müssen wir den niedrigsten Wert vom höchsten Wert subtrahieren.
+      - Spannweite der Volatilität = subtract(Höchster Wert, Niedrigster Wert)
+      - höchster_Wert = den höchsten Wert in der Tabelle finden und als Konstante verwenden = 67.2
+      - niedrigster_Wert = den minimalen Wert in der Tabelle finden und als Konstante verwenden = 39.8
     2. Final Answer:
-      "The answer is 246913.57."
+      "Final formula: subtract(67.2, 39.8)"
+
+  Example 2:
+  - Input:
+    Question: wie viel Prozent der gesperrten Aktien sollen nach 2021 freigegeben werden?
+    Context:
+      ... der intrinsische Wert der während der Jahre zum 31. Dezember 2016, 2015 und 2014 freigegebenen gesperrten Aktien betrug 25 Millionen USD, 31 Millionen USD bzw. 17 Millionen USD.
+      Den Mitarbeitern gewährte gesperrte Aktien haben Vesting-Perioden, die von 1 Jahr mit variablen Vesting-Daten bis zu 10 Jahren reichen.
+      Nachfolgend eine Zusammenfassung der zukünftigen Vesting-Perioden unserer ausstehenden gesperrten Aktien: Vesting der gesperrten Aktien ._|    | year              |   vesting of restricted shares |
+      |---:|:------------------|-------------------------------:|
+      |  0 | 2017              |                        1476832 |
+      |  1 | 2018              |                        2352443 |
+      |  2 | 2019              |                        4358728 |
+      |  3 | 2020              |                         539790 |
+      |  4 | 2021              |                         199850 |
+      |  5 | danach            |                         110494 |
+      |  6 | insgesamt         |                        9038137 |_Die damit verbundenen Vergütungskosten abzüglich geschätzter Verfallbeträge werden in der Regel gleichmäßig über die Vesting-Periode der gesperrten Aktienaufträge erfasst.
+      Bei Vesting werden die Zuteilungen in unseren Stammaktien der Klasse P ausgezahlt.
+      Im Jahr 2016, 2015 und 2014 erfassten wir jeweils 66 Millionen USD, 52 Millionen USD und 51 Millionen USD an Aufwendungen im Zusammenhang mit gesperrten Aktienaufträgen und kapitalisierten jeweils etwa 9 Millionen USD, 15 Millionen USD und 6 Millionen USD.
+      Am 31. Dezember 2016 und 2015 betrugen die nicht erfassten Vergütungskosten für gesperrte Aktienaufträge abzüglich geschätzter Verfallbeträge jeweils etwa 133 Millionen USD bzw. 154 Millionen USD.
+      Pensions- und andere Altersvorsorgepläne: Wir unterhalten einen beitragsorientierten Plan, der berechtigte US-amerikanische Mitarbeiter abdeckt.
+  - Output:
+    1. Reasoning:
+      - Um den Prozentsatz der gesperrten Aktien zu bestimmen, die nach 2021 freigegeben werden sollen, müssen wir die Tabelle "Vesting der gesperrten Aktien" im Kontext betrachten.
+      - Um den Prozentsatz zu finden, teilen wir die Anzahl der Aktien, die nach 2021 freigegeben werden, durch die insgesamt ausstehenden gesperrten Aktien und multiplizieren das Ergebnis mit 100.
+      - Prozentsatz = multiply(divide(Anzahl nach 2021, Gesamtzahl), 100)
+      - Anzahl nach 2021 = 110494
+      - Gesamtzahl = 9038137
+    2. Final Answer:
+      "Final formula: multiply(divide(110494, 9038137), 100)"
 
   Now proceed with the questions.
 round2: |
