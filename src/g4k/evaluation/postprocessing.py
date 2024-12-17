@@ -11,6 +11,6 @@ def extract_answer(response_text: str, table: str) -> str:
     """Extract the answer from the response text."""
     try:
         program_answer = FinQAParser(response_text, table).program_answer
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, ZeroDivisionError):
         program_answer = "None"
     return program_answer
