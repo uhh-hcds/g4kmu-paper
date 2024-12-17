@@ -83,6 +83,7 @@ def main(cfg: Config) -> None:
             prompt_collection2 = PromptCollection.create_prompts(
                 sys_prompts=sys_prompt["round2"],
                 user_prompts=user_prompts,
+                meta_datas=meta_datas,
                 template_name=cfg.template_name,
             )
 
