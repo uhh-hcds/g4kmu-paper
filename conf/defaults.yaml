@@ -1,7 +1,7 @@
 # conf/config.yaml
 hydra:
   run:
-    dir: outputs/${now:%H:%M_%d-%m}_${model.model_name_short}
+    dir: outputs/${now:%y-%m-%d_%H:%M}_${model.model_name_short}
 
 defaults:
   - model: llama_dida
@@ -10,5 +10,5 @@ defaults:
 
 subset: ""
 sys_prompt_path: ./src/g4k/prompts/sys_prompts/finqa.yaml
-output_file_path: outputs/${now:%H:%M_%d-%m}_${model.model_name_short}/inference_log.json
+output_file_path: outputs/${now:%y-%m-%d_%H:%M}_${model.model_name_short}/inference_log.json
 template_name: ./src/g4k/prompts/templates/llama3_finqa.j2
