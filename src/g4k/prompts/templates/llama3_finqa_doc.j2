@@ -8,6 +8,7 @@
 
 Provided Documents:
 {% for document in documents %}
+-- Document {{loop.index}} --
 {{document.content}}
 {% endfor %}
 
