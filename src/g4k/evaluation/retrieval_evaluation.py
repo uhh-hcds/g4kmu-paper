@@ -48,7 +48,7 @@ def prepare_contexts(qa_dataset: Any) -> list[Context]:
     for i in range(len(df)):
         meta_data = MetaData(tags={key: df.iloc[i][key] for key in meta_datas_keys})
         meta_datas.append(meta_data)
-    return Context.from_documents(df["context"].tolist(), meta_datas, df["context_id"].tolist())
+    return Context.from_documents(df["context"].tolist(), meta_datas, df["context_id"].tolist())  # type: ignore
 
 
 def init_db(
@@ -67,10 +67,10 @@ def get_contexts_from_db(
     chroma_client: ChromaClient,
     query_list: list[str],
     top_k: int,
-    meta_datas: list[MetaData] = None,
+    meta_datas: list[MetaData] = [MetaData()],
 ) -> list[Context]:
     """Get the contexts from the database."""
-    if meta_datas is not None:
+    if meta_datas != [MetaData()]:
         raise NotImplementedError(
             "Handling of meta_datas is not implemented yet. Look here for more info: https://docs.trychroma.com/guides#querying-a-collection"
         )

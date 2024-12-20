@@ -103,7 +103,7 @@ def call_raptor_pack(
 
 def transform_to_document(data: dict[str, Any], metadata: dict[str, Any]) -> Document:
     """Transform data to a Document object."""
-    doc = Document(text=str(data), metadata=metadata)  # type: ignore
+    doc = Document(text=str(data), metadata=metadata)
     doc.metadata["Title"] = data.get("Unternehmen")
     doc.metadata["Description"] = (
         f"Die wichtigsten Finanzdaten von {doc.metadata['Title']} auf einen Blick"
