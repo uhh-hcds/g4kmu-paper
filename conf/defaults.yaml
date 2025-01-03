@@ -4,11 +4,11 @@ hydra:
     dir: outputs/${now:%H:%M_%d-%m}_${model.model_name_short}
 
 defaults:
-  - model: gemma9b
+  - model: phi35mini
   - dataset: finqa
   - mlflow: finqa
 
 subset: ""
 sys_prompt_path: ./src/g4k/prompts/sys_prompts/finqa.yaml
 output_file_path: outputs/${now:%H:%M_%d-%m}_${model.model_name_short}/inference_log.json
-template_name: ./src/g4k/prompts/templates/gemma_context.j2
+template_name: ./src/g4k/prompts/templates/phi_context.j2

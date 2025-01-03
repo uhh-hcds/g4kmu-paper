@@ -27,7 +27,7 @@ def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     # Load dataset from Huggingface
     # no need to convert to pandas - use load_dataset(...).select(range(10)) if needed
-    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split)  # .select(range(10))
+    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).select(range(10))
 
     # prepare prompt collection
     q, c, a = (
