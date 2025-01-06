@@ -14,6 +14,8 @@ class Model:
     max_tokens: int
     max_model_len: int
     top_p: float = 0.95
+    tensor_parallel_size: int = 1
+    quantization: str | None = None
 
 
 @dataclass
