@@ -184,6 +184,7 @@ round1_de: |
       "Final formula: multiply(divide(110494, 9038137), 100)"
 
   Now proceed with the questions.
+
 round2: |
   You will be given an answer to a question.
   Your task is to identify the final formula presented in the answer. The final formula usually appears towards the end, with a leading phrase "Final formula: ".

@@ -1,4 +1,4 @@
-# conf/model/sauerkraut_dida.yaml
+# conf/model/sauerkraut_3_1_dida.yaml
 model_name: "/media/NAS/projects/dida-llm/huggingface-models/meta-llama/Llama-3.1-SauerkrautLM-8b-Instruct"
 model_name_short: "Sauerkraut3.1-8B-Instruct"
 gpu_memory_utilization: 0.9
@@ -6,3 +6,5 @@ temperature: 0
 max_tokens: 1000
 top_p: 0.95
 max_model_len: 40000
+tensor_parallel_size: 2
+quantization: null
