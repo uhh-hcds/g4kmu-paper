@@ -3,6 +3,9 @@
 
 {{user_prompt}}
 
-Context: {{ context}}
+{% if context %}
+Context: 
+{{context}}
+{% endif %}
 <end_of_turn>
 <start_of_turn>model

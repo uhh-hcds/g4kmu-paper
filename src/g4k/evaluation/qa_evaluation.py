@@ -14,11 +14,12 @@ from encourage.metrics import NumberMatch
 from encourage.prompts import PromptCollection
 from encourage.prompts.context import Context
 from encourage.prompts.meta_data import MetaData
+from vllm import LLM, SamplingParams
+
 from g4k.evaluation.config import Config
 from g4k.evaluation.postprocessing import extract_answer
 from g4k.file_manager import FileManager
 from g4k.utils import flatten_dict
-from vllm import LLM, SamplingParams
 
 logger = logging.getLogger(__name__)
 

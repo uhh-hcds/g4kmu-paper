@@ -3,7 +3,9 @@
 <|user|>
 {{user_prompt}}
 
+{% if context %}
 Context: 
 {{context}}
+{% endif %}
 <|end|>
 <|assistant|>
