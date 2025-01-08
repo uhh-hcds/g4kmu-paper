@@ -1,4 +1,4 @@
-# conf/model/llama.yaml
+# conf/model/llama_dida.yaml
 model_name: "/media/NAS/projects/dida-llm/huggingface-models/meta-llama/Meta-Llama-3.1-8B-Instruct"
 model_name_short: "llama3.1-8B-Instruct"
 gpu_memory_utilization: 0.9
