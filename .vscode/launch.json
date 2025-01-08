@@ -18,7 +18,20 @@
             "request": "launch",
             "program": "${workspaceFolder}/src/g4k/evaluation/qa_evaluation.py",
             "args": [
-                "model=llama-dida"
+                "model=llama_dida"
+            ],
+            "env": {
+                "CUDA_VISIBLE_DEVICES": "1"
+            },
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run QA Evaluation german (dida)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/g4k/evaluation/qa_evaluation.py",
+            "args": [
+                "model=sauerkraut_dida dataset=finqa_de"
             ],
             "env": {
                 "CUDA_VISIBLE_DEVICES": "1"
