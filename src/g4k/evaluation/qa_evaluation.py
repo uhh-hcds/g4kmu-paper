@@ -61,6 +61,7 @@ def main(cfg: Config) -> None:
         gpu_memory_utilization=cfg.model.gpu_memory_utilization,
         max_model_len=cfg.model.max_model_len,
         tensor_parallel_size=cfg.model.tensor_parallel_size,
+        quantization=cfg.model.quantization,
     )
     sampling_params = SamplingParams(
         temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens

@@ -4,7 +4,7 @@ hydra:
     dir: outputs/${now:%y-%m-%d_%H:%M}_${model.model_name_short}
 
 defaults:
-  - model: sauerkraut_dida
+  - model: llama_3_3_dida
   - dataset: finqa
   - mlflow: finqa
   - vector_db: chroma
