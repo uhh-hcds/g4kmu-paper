@@ -7,7 +7,7 @@ defaults:
   - model: llama_3_3_dida
   - dataset: finqa
   - mlflow: finqa
-  - _self_
+  - vector_db: chroma
 
 subset: ""
 sys_prompt_path: ./src/g4k/prompts/sys_prompts/finqa.yaml

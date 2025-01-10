@@ -6,7 +6,23 @@
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/src/g4k/evaluation/qa_evaluation.py",
-            "args": [],
+            "args": [
+                "model=llama_small"
+            ],
+            "env": {
+                "CUDA_VISIBLE_DEVICES": "2"
+            },
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run Retrieval Evaluation",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/g4k/evaluation/retrieval_evaluation.py",
+            "args": [
+                "model=llama_small",
+                "template_name=./src/g4k/prompts/templates/llama3_finqa_doc.j2"
+            ],
             "env": {
                 "CUDA_VISIBLE_DEVICES": "2"
             },

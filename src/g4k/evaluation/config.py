@@ -36,12 +36,21 @@ class MLFlowConfig:
 
 
 @dataclass
+class VectorDB:
+    """VectorDB configuration."""
+
+    collection_name: str
+    top_k: int
+
+
+@dataclass
 class Config:
     """Configuration dataclass for the hydra modules."""
 
     model: Model
     dataset: Dataset
     mlflow: MLFlowConfig
+    vector_db: VectorDB
     sys_prompt_path: str
     output_file_path: str
     template_name: str
