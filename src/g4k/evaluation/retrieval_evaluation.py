@@ -85,7 +85,7 @@ def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     enable_mlflow_tracing()
     # Load dataset from Huggingface
-    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas().head(1)
+    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
     unique_values = qa_dataset["context"].unique()
     uuid_mapping = {val: str(uuid.uuid4()) for val in unique_values}
     qa_dataset["context_id"] = qa_dataset["context"].map(uuid_mapping)
@@ -142,25 +142,6 @@ def main(cfg: Config) -> None:
 
         with mlflow.start_span(name="root"):
             responses = runner.run(prompt_collection)
-
-        #     # Round 2
-        #     user_prompts = [response.response for response in responses]
-        #     prompt_collection2 = PromptCollection.create_prompts(
-        #         sys_prompts=sys_prompt["round2"],
-        #         user_prompts=user_prompts,
-        #         meta_datas=meta_datas,
-        #         template_name=cfg.template_name,
-        #     )
-
-        #     responses2 = runner.run(prompt_collection2)
-
-        # for response, response2, data in zip(responses, responses2, qa_dataset):
-        #     response.meta_data["original_response"] = response.response
-        #     response.meta_data["round2_sys_prompt"] = response2.sys_prompt
-        #     response.meta_data["program_solution"] = data["program_solution"]
-        #     extracted_response = response2.response.strip("\n")
-        #     response.meta_data["extracted_response"] = extracted_response
-        #     response.response = extract_answer(extracted_response, data["table"])
 
         metric = MeanReciprocalRank()
         result = metric(responses)
