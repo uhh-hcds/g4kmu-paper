@@ -5,22 +5,23 @@ round1: |
 
   Guidelines for Your Answers:
   1. Answer Type:
-    Your answers must be given by a valid formula.
-    - A formula is either:
-      - A number (e.g., `7` or `3.14`) which is either a constant (such as 100 or -1) or is taken from the given context.
-      - A string of the form `add(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
-      - A string of the form `subtract(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
-      - A string of the form `multiply(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
-      - A string of the form `divide(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
-      - A string of the form `exp(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
-      - A string of the form `greater(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+    Your answers must be given as a valid arithmetic expressions in Python syntax using the following operations:
+    - Addition (+)
+    - Subtraction (-)
+    - Multiplication (*)
+    - Division (/)
+    - Exponentiation (**)
+    - Comparison (> and <)
+    The expressions can combine these operations with parentheses where needed. Output the expression as valid Python syntax.
+    Valid examples:
+    - 7 + 3.14 * (2 - 5)
+    - (4 ** 2) / 8 + 10
+    - 9 > 2 ** 3
+    - 6 + 7 * 2 < 15 / 5
+    - (3.5 + 2.5) ** 2 - 4 * 1.5
+    - 18 / (3 + 6) > 2.5
 
-    - When constructing a formula:
-      - The formula must adhere strictly to the syntax rules.
-      - Numbers are leaf nodes (base cases) and can appear as components of `add`, `multiply` etc.
-      - Formulas can be nested to any depth.
-      - No other variation of the given formulas is allowed.
-        For example, `add` must have exactly two parameters
+    Remember: when building the expression, DO NOT perform any arithmetic operation yourself. Only use either numbers taken from the context, or constants such as 100 (for "percentage") or 1000000 (for "million")
 
   2. Reasoning:
     - To arrive at your answer, carefully analyze the context provided. Pay special attention to the information given in the table.
@@ -32,7 +33,7 @@ round1: |
     - Conclude your response with a clear statement of the form:
       "Final formula: ..."
     - Example:
-      - "Final formula: divide(subtract(678.30, 925.43), 925.43)"
+      - "Final formula: (678.30 - 925.43) / 925.43"
 
   Example 1:
   - Input:
@@ -54,11 +55,11 @@ round1: |
       - To calculate the range of volatility for the Black-Scholes calculation for the three-year period, we need to look at the expected volatility values provided in the table for each year.
       - The expected volatility values are given in the table as the row "expected volatility".
       - To find the range of volatility, we need to subtract the lowest value from the highest value.
-      - Range of volatility = subtract(Highest value, Lowest value)
-      - highest_value = find highest value in table ans use a as constant = 67.2
-      - lowest_value = find minimal value in the table and use as a constant = 39.8
+      - range_of_volatility = highest_value - lowest_value
+      - highest_value = find highest value in the row "expected volatility" and use as a constant = 67.2
+      - lowest_value = find minimal value in the row "expected volatility" and use as a constant = 39.8
     2. Final Answer:
-      "Final formula: subtract(67.2, 39.8)"
+      "Final formula: 67.2 - 39.8"
 
   Example 2:
   - Input:
@@ -84,11 +85,11 @@ round1: |
     1. Reasoning:
       - To determine the percentage of restricted shares that are set to vest after 2021, we need to look at the "Vesting of restricted shares" table provided in the context.
       - To find the percentage, we will divide the number of shares set to vest after 2021 by the total outstanding restricted shares and multiply by 100.
-      - Percentage = multiply(divide(Number after 2021, Total outstanding), 100)
-      - Number after 2021 = 110494
-      - Total outstanding = 9038137
+      - percentage = number_after_2021 / total_outstanding * 100
+      - number_after_2021 = 110494
+      - total_outstanding = 9038137
     2. Final Answer:
-      "Final formula: multiply(divide(110494, 9038137), 100)"
+      "Final formula: 110494 / 9038137 * 100"
 
   Now proceed with the questions.
 
@@ -198,25 +199,27 @@ round2: |
 
   Example 1:
     - Input:
-      To determine the percentage of restricted shares that are set to vest after 2021, we need to look at the "Vesting of restricted shares" table provided in the context.
-      To find the percentage, we will divide the number of shares set to vest after 2021 by the total outstanding restricted shares and multiply by 100.
-      Percentage = multiply(divide(Number after 2021, Total outstanding), 100)
-      Number after 2021 = 110494
-      Total outstanding = 9038137
-      
-      Final formula: multiply(divide(110494, 9038137), 100)
+      1. Reasoning:
+        - To determine the percentage of restricted shares that are set to vest after 2021, we need to look at the "Vesting of restricted shares" table provided in the context.
+        - To find the percentage, we will divide the number of shares set to vest after 2021 by the total outstanding restricted shares and multiply by 100.
+        - percentage = number_after_2021 / total_outstanding * 100
+        - number_after_2021 = 110494
+        - total_outstanding = 9038137
+      2. Final Answer:
+        "Final formula: 110494 / 9038137 * 100"
     - Output:
-      multiply(divide(110494, 9038137), 100)
+      110494 / 9038137 * 100
   
   Example 2:
     - Input:
-      To calculate the range of volatility for the Black-Scholes calculation for the three-year period, we need to look at the expected volatility values provided in the table for each year.
-      The expected volatility values are given in the table as the row "expected volatility".
-      To find the range of volatility, we need to subtract the lowest value from the highest value.
-      Range of volatility = subtract(Highest value, Lowest value)
-      Highest value = table_max(expected volatility, none)
-      Lowest value = table_min(expected volatility, none)
-    
-      Final formula: subtract(table_max(expected volatility, none), table_min(expected volatility, none))
+      1. Reasoning:
+        - To calculate the range of volatility for the Black-Scholes calculation for the three-year period, we need to look at the expected volatility values provided in the table for each year.
+        - The expected volatility values are given in the table as the row "expected volatility".
+        - To find the range of volatility, we need to subtract the lowest value from the highest value.
+        - range_of_volatility = highest_value - lowest_value
+        - highest_value = find highest value in the row "expected volatility" and use as a constant = 67.2
+        - lowest_value = find minimal value in the row "expected volatility" and use as a constant = 39.8
+      2. Final Answer:
+        "Final formula: 67.2 - 39.8"
     - Output:
-      subtract(table_max(expected volatility, none), table_min(expected volatility, none))
+      67.2 - 39.8
