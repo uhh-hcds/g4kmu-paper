@@ -49,14 +49,3 @@ def extract_answer_python(response_text: str, table: str) -> str:
     except (TypeError, ValueError):
         return "None"
     return str(program_answer)
-
-table = r"""|    |                         | 2003             | 2002             | 2001             |
-|---:|:------------------------|:-----------------|:-----------------|:-----------------|
-|  0 | net sales               | $ 6207           | $ 5742           | $ 5363           |
-|  1 | cost of sales           | 4499             | 4139             | 4128             |
-|  2 | gross margin            | $ 1708           | $ 1603           | $ 1235           |
-|  3 | gross margin percentage | 27.5% ( 27.5 % ) | 27.9% ( 27.9 % ) | 23.0% ( 23.0 % ) |"""
-
-response_text = r"""row_max('gross margin percentage')"""
-
-print(extract_answer_python(response_text, table))
