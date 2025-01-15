@@ -38,7 +38,7 @@ def extract_answer_python(response_text: str, table: str) -> str:
                 for k, v in row_ops.items()
             }
         )
-    except (SyntaxError, ZeroDivisionError, TypeError, ValueError) as e:
+    except (SyntaxError, ZeroDivisionError, TypeError, ValueError, NameError) as e:
         return "None"
 
     if isinstance(program_answer, bool):

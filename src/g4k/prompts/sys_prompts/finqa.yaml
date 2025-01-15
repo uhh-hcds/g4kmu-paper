@@ -34,7 +34,7 @@ round1: |
     Remember: when building the expression, DO NOT perform any arithmetic operation yourself. Use the following exclusively:
     - numbers taken from the context
     - constants such as 100 (for "percentage") or 1000000 (for "million")
-    - table operations if applicable
+    - table operations if applicable; in this case, DO NOT copy the table entries: use table operations with row name as parameter.
 
   2. Reasoning:
     - To arrive at your answer, carefully analyze the context provided. Pay special attention to the information given in the table.
