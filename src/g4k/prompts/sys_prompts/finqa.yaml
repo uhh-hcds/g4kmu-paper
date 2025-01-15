@@ -5,23 +5,36 @@ round1: |
 
   Guidelines for Your Answers:
   1. Answer Type:
-    Your answers must be given as a valid arithmetic expressions in Python syntax using the following operations:
-    - Addition (+)
-    - Subtraction (-)
-    - Multiplication (*)
-    - Division (/)
-    - Exponentiation (**)
-    - Comparison (> and <)
+    Your answers must be given as a valid expressions in Python syntax using the following arithmetic and table operations:
+    * Arithmetic operations:
+      - Addition (+)
+      - Subtraction (-)
+      - Multiplication (*)
+      - Division (/)
+      - Exponentiation (**)
+      - Comparison (> and <)
+    * Table operations:
+      - Maximum of a row: row_max(row_name)
+      - Minimum of a row: row_min(row_name)
+      - Sum of a row: row_sum(row_name)
+      - Average of a row: row_avg(row_name)
+      where row_name is the name of a row in the given table, represented as a string.
+    
     The expressions can combine these operations with parentheses where needed. Output the expression as valid Python syntax.
     Valid examples:
     - 7 + 3.14 * (2 - 5)
     - (4 ** 2) / 8 + 10
+    - row_max("Sales per year")
     - 9 > 2 ** 3
+    - row_sum('Amount in 2021') - row_sum('Amount in 2020')
     - 6 + 7 * 2 < 15 / 5
     - (3.5 + 2.5) ** 2 - 4 * 1.5
     - 18 / (3 + 6) > 2.5
 
-    Remember: when building the expression, DO NOT perform any arithmetic operation yourself. Only use either numbers taken from the context, or constants such as 100 (for "percentage") or 1000000 (for "million")
+    Remember: when building the expression, DO NOT perform any arithmetic operation yourself. Use the following exclusively:
+    - numbers taken from the context
+    - constants such as 100 (for "percentage") or 1000000 (for "million")
+    - table operations if applicable
 
   2. Reasoning:
     - To arrive at your answer, carefully analyze the context provided. Pay special attention to the information given in the table.
@@ -56,10 +69,10 @@ round1: |
       - The expected volatility values are given in the table as the row "expected volatility".
       - To find the range of volatility, we need to subtract the lowest value from the highest value.
       - range_of_volatility = highest_value - lowest_value
-      - highest_value = find highest value in the row "expected volatility" and use as a constant = 67.2
-      - lowest_value = find minimal value in the row "expected volatility" and use as a constant = 39.8
+      - highest_value = row_max('expected volatility')
+      - lowest_value = row_min('expected volatility')
     2. Final Answer:
-      "Final formula: 67.2 - 39.8"
+      "Final formula: row_max('expected volatility') - row_min('expected volatility')"
 
   Example 2:
   - Input:
@@ -217,9 +230,9 @@ round2: |
         - The expected volatility values are given in the table as the row "expected volatility".
         - To find the range of volatility, we need to subtract the lowest value from the highest value.
         - range_of_volatility = highest_value - lowest_value
-        - highest_value = find highest value in the row "expected volatility" and use as a constant = 67.2
-        - lowest_value = find minimal value in the row "expected volatility" and use as a constant = 39.8
+        - highest_value = row_max('expected volatility')
+        - lowest_value = row_min('expected volatility')
       2. Final Answer:
-        "Final formula: 67.2 - 39.8"
+        "Final formula: row_max('expected volatility') - row_min('expected volatility')"
     - Output:
-      67.2 - 39.8
+      row_max('expected volatility') - row_min('expected volatility')
