@@ -39,13 +39,6 @@ def extract_answer_python(response_text: str, table: str) -> str:
             }
         )
     except (SyntaxError, ZeroDivisionError, TypeError, ValueError) as e:
-        print("An error occurred.")
-        print("table:")
-        print(table)
-        print("response text:")
-        print(response_text)
-        print(f"Exception type: {type(e).__name__}")
-        print(f"Exception details: {e.args}")
         return "None"
 
     if isinstance(program_answer, bool):
