@@ -26,7 +26,7 @@ def extract_answer_python(response_text: str, table: str) -> str:
         "row_max": max,
         "row_min": min,
         "row_sum": sum,
-        "row_avg": lambda x: sum(x) / len(x),
+        "row_avg": (lambda x: sum(x) / len(x)),
     }
 
     try:
@@ -34,7 +34,7 @@ def extract_answer_python(response_text: str, table: str) -> str:
         program_answer = eval(
             response_text,
             {
-                k: lambda row_name: v(parser.read_table(row_name))
+                k: lambda row_name, v=v: v(parser.read_table(row_name))
                 for k, v in row_ops.items()
             }
         )
@@ -49,3 +49,14 @@ def extract_answer_python(response_text: str, table: str) -> str:
     except (TypeError, ValueError):
         return "None"
     return str(program_answer)
+
+table = r"""|    |                         | 2003             | 2002             | 2001             |
+|---:|:------------------------|:-----------------|:-----------------|:-----------------|
+|  0 | net sales               | $ 6207           | $ 5742           | $ 5363           |
+|  1 | cost of sales           | 4499             | 4139             | 4128             |
+|  2 | gross margin            | $ 1708           | $ 1603           | $ 1235           |
+|  3 | gross margin percentage | 27.5% ( 27.5 % ) | 27.9% ( 27.9 % ) | 23.0% ( 23.0 % ) |"""
+
+response_text = r"""row_max('gross margin percentage')"""
+
+print(extract_answer_python(response_text, table))
