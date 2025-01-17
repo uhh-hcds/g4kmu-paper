@@ -9,3 +9,4 @@ top_p: 0.95
 max_model_len: 8000
 tensor_parallel_size: 2
 quantization: "awq_marlin"
+tool_call_parser: llama3_json
