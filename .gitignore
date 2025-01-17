@@ -40,7 +40,7 @@ docker/qdrant/models
 docker/qdrant/qdrant_store
 
 # Accept .env 
-!.env
+# !.env
 !.env.secret.example
 
 ## Test Notebooks & Python files
