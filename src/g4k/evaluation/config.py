@@ -16,6 +16,7 @@ class Model:
     top_p: float = 0.95
     tensor_parallel_size: int = 1
     quantization: str | None = None
+    tool_call_parser: str | None = None
 
 
 @dataclass

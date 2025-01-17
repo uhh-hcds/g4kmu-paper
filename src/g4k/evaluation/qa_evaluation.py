@@ -8,13 +8,12 @@ import hydra
 import mlflow
 import pandas as pd
 from datasets import load_dataset
-from encourage import enable_mlflow_tracing
 from encourage.llm import BatchInferenceRunner
 from encourage.metrics import NumberMatch
 from encourage.prompts import PromptCollection
 from encourage.prompts.context import Context
 from encourage.prompts.meta_data import MetaData
-from vllm import LLM, SamplingParams
+from vllm import SamplingParams
 
 from g4k.evaluation.config import Config
 from g4k.evaluation.postprocessing import extract_answer
@@ -29,9 +28,8 @@ config_path = str((Path(__file__).parents[3] / "conf").resolve())
 @hydra.main(version_base=None, config_path=config_path, config_name="defaults")
 def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
-    enable_mlflow_tracing()
     # Load dataset from Huggingface
-    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split)
+    qa_dataset = load_dataset(cfg.dataset.name, split="dev[:10]")
 
     # prepare prompt collection
     question, context, answer = (
@@ -56,21 +54,15 @@ def main(cfg: Config) -> None:
         template_name=cfg.template_name,
     )
 
-    llm = LLM(
-        model=cfg.model.model_name,
-        gpu_memory_utilization=cfg.model.gpu_memory_utilization,
-        max_model_len=cfg.model.max_model_len,
-        tensor_parallel_size=cfg.model.tensor_parallel_size,
-        quantization=cfg.model.quantization,
-    )
     sampling_params = SamplingParams(
         temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens
     )
-    runner = BatchInferenceRunner(llm, sampling_params)
+    runner = BatchInferenceRunner(sampling_params, cfg.model.model_name)
 
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
     mlflow.set_experiment(experiment_name=cfg.mlflow.experiment_id)
+    mlflow.openai.autolog()
 
     with mlflow.start_run():
         mlflow.log_params(flatten_dict(cfg))

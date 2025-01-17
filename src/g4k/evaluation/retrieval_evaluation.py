@@ -17,7 +17,7 @@ from encourage.prompts import PromptCollection
 from encourage.prompts.context import Context, Document
 from encourage.prompts.meta_data import MetaData
 from encourage.vector_store import ChromaClient
-from vllm import LLM, SamplingParams
+from vllm import SamplingParams
 
 from g4k.evaluation.config import Config
 from g4k.file_manager import FileManager
@@ -122,15 +122,10 @@ def main(cfg: Config) -> None:
         template_name=cfg.template_name,
     )
 
-    llm = LLM(
-        model=cfg.model.model_name,
-        gpu_memory_utilization=cfg.model.gpu_memory_utilization,
-        max_model_len=cfg.model.max_model_len,
-    )
     sampling_params = SamplingParams(
         temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens
     )
-    runner = BatchInferenceRunner(llm, sampling_params)
+    runner = BatchInferenceRunner(sampling_params, cfg.model.model_name)
 
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
