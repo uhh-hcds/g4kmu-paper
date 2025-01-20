@@ -29,7 +29,7 @@ config_path = str((Path(__file__).parents[3] / "conf").resolve())
 def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     # Load dataset from Huggingface
-    qa_dataset = load_dataset(cfg.dataset.name, split="dev[:10]")
+    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split)
 
     # prepare prompt collection
     question, context, answer = (
