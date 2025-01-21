@@ -5,8 +5,8 @@ model_name_short: "llama3.3-70B-Instruct-AWQ"
 gpu_memory_utilization: 0.95
 temperature: 0
 max_tokens: 1000
-top_p: 0.95
-max_model_len: 8000
+top_p: 0.98
+max_model_len: 5000
 tensor_parallel_size: 2
 quantization: "awq_marlin"
 tool_call_parser: llama3_json

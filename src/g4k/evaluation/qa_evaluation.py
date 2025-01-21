@@ -8,6 +8,7 @@ import hydra
 import mlflow
 import pandas as pd
 from datasets import load_dataset
+from dotenv import load_dotenv
 from encourage.llm import BatchInferenceRunner
 from encourage.metrics import NumberMatch
 from encourage.prompts import PromptCollection
@@ -29,6 +30,7 @@ config_path = str((Path(__file__).parents[3] / "conf").resolve())
 def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     # Load dataset from Huggingface
+    load_dotenv(".env.secret")
     qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split)
 
     # prepare prompt collection
@@ -57,7 +59,8 @@ def main(cfg: Config) -> None:
     sampling_params = SamplingParams(
         temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens
     )
-    runner = BatchInferenceRunner(sampling_params, cfg.model.model_name)
+    runner = BatchInferenceRunner(sampling_params, cfg.model.model_name,
+                                  base_url=cfg.base_url)
 
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
