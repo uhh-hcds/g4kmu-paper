@@ -55,3 +55,5 @@ class Config:
     sys_prompt_path: str
     output_file_path: str
     template_name: str
+    vllm_port: int
+    base_url: str
