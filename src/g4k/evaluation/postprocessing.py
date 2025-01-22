@@ -21,7 +21,6 @@ def extract_answer_finqa(response_text: str, table: str) -> str:
 
 def extract_answer_python(response_text: str, table: str) -> str:
     """Extract the answer from a Python expression."""
-
     row_ops = {
         "row_max": max,
         "row_min": min,

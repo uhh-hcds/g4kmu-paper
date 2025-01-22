@@ -28,6 +28,7 @@ class FinQAParser:
         self.table_list = FinQAParser.parse_table(table)
 
     def parse(self, program_solution: str) -> str:
+        """Parse a program to give result."""
         self.program_solution = program_solution
         ans, end = self.parse_prog(0)
         ans_str = ("yes" if ans else "no") if isinstance(ans, bool) else str(ans)

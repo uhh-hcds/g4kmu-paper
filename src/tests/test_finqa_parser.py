@@ -20,6 +20,7 @@ def test_finqa_parser():
 | 12 | end of year                                                                                | $ 13928          | $ 9280           | $ 5655           |
 """[1:]  # noqa: E501
     program_solution = "table_average(net change for the year, none)"
-    parser = FinQAParser(program_solution, table)
+    parser = FinQAParser(table)
+    result = parser.parse(program_solution)
     # just in case another interpreter has different float operations
-    assert abs(float(parser.program_answer) - 3297.6666666666665) < 1e-8
+    assert abs(float(result) - 3297.6666666666665) < 1e-8
