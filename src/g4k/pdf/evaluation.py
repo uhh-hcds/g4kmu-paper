@@ -5,6 +5,7 @@ to compare and evaluate extracted HTML tables against ground truth HTML.
 """
 
 import difflib
+import logging
 import re
 from collections import Counter
 from typing import Any, Dict, List, Tuple
@@ -34,8 +35,8 @@ class Evaluator:
     def evaluate(self, ground_truth_html: str, extracted_html: str) -> float:
         """Compare HTML tables using multiple metrics. Returns a composite similarity score."""
         if not ground_truth_html or not extracted_html:
+            logging.warning("Empty HTML content for evaluation.")
             return 0.0
-
         sequence_sim = self._sequence_similarity(ground_truth_html, extracted_html)
         jaccard_sim = self._jaccard_similarity(ground_truth_html, extracted_html)
         levenshtein_sim = self._levenshtein_similarity(ground_truth_html, extracted_html)
@@ -129,7 +130,6 @@ class Evaluator:
         """Evaluate tool performance with metrics."""
         missed_flag = 1 if not extracted_html else 0
         similarity_score = self.evaluate(ground_truth_html, extracted_html)
-
         metrics = {
             "similarity": similarity_score,
             "missed": missed_flag,

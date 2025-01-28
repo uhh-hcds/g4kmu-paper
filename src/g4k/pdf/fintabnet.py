@@ -6,6 +6,7 @@ It loads data, rebuilds HTML tables, and visualizes annotations on PDF pages.
 
 import copy
 import json
+import logging
 import os
 from typing import Any, Dict, List, Tuple, cast
 
@@ -28,6 +29,7 @@ class DataLoader:
 
     def load_data(self) -> None:
         """Loads PDFs and corresponding HTML structures from the FinTabNet dataset."""
+        missing_data: int = 0
         with open(self.jsonl_file, "r") as fp:
             for line in fp:
                 sample = json.loads(line)
@@ -37,6 +39,7 @@ class DataLoader:
                     annotations = self.images[file_id]["annotations"]
                     tables = self.images[file_id]["tables"]
                 else:
+                    missing_data += 1
                     annotations = []
                     tables = []
 
@@ -52,6 +55,8 @@ class DataLoader:
                     "annotations": annotations,
                     "html_source": sample["html"],
                 }
+        if missing_data > 0:
+            logging.info(f"Missing data for {missing_data} files.")
 
     def _build_tables(self, sample: Dict[str, Any]) -> List[str]:
         """Builds HTML tables from the tokenized structure."""

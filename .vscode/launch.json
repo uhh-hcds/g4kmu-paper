@@ -53,6 +53,15 @@
                 "CUDA_VISIBLE_DEVICES": "1"
             },
             "console": "integratedTerminal"
+        },
+        {
+            "name": "Run FinTab Evaluation",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/g4k/pdf/evaluation_run.py",
+            "env": {
+                "CUDA_VISIBLE_DEVICES": "4"
+            },
         }
     ]
 }
