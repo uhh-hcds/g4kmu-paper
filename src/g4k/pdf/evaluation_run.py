@@ -10,15 +10,21 @@ and generates a summary and visualization of the results.
 
 import argparse
 import gc
+import json
+import logging
 import multiprocessing
 import os
 from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime
 from typing import Any, Dict, Generator, List, Tuple
 
+# pytesseract.pytesseract.tesseract_cmd = r"/ltstorage/home/strich/tesseract/tesseract"
 from g4k.pdf.evaluation import Evaluator
 from g4k.pdf.fintabnet import DataLoader
 from g4k.pdf.pdf_tools import initialize_tools
-from g4k.pdf.plotting import plot_aggregated_results
+
+logging.basicConfig(level=logging.DEBUG, format="%(asctime)s - %(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
 
 tool_instances: dict[str, Any] = {}
 
@@ -97,16 +103,15 @@ def main() -> None:
     parser.add_argument(
         "--pdf-dir",
         type=str,
-        default="/media/NAS/projects/g4k/datasets/fintabnet/pdf",
+        default="/ltstorage/home/strich/genial4kmu/data/fintabnet/pdf",
         help="""Directory containing the PDF files.
-        Default: '/media/NAS/projects/g4k/datasets/fintabnet/pdf'.""",
+        Default: '/ltstorage/home/strich/genial4kmu/data/fintabnet/pdf'.""",
     )
     parser.add_argument(
         "--jsonl-file",
         type=str,
-        default="/media/NAS/projects/g4k/datasets/fintabnet/FinTabNet_1.0.0_table_test.jsonl",
-        help="""Path to the JSONL file with ground truth data.
-        Default: '/media/NAS/projects/g4k/datasets/fintabnet/FinTabNet_1.0.0_table_test.jsonl'.""",
+        default="/ltstorage/home/strich/genial4kmu/data/fintabnet/FinTabNet_1.0.0_table_test.jsonl",
+        help="""Path to the JSONL file with ground truth data.""",
     )
     parser.add_argument(
         "--batch-size",
@@ -117,7 +122,7 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    print("[DEBUG] Starting main()")
+    logger.debug("Starting main()")
 
     try:
         pdf_dir = args.pdf_dir
@@ -127,19 +132,19 @@ def main() -> None:
         data_loader = DataLoader(pdf_dir=pdf_dir, jsonl_file=jsonl_file)
         data_loader.load_data()
         all_images = list(data_loader.images.items())
-        print("[DEBUG] Total images in dataset:", len(all_images))
+        logger.debug("Total images in dataset: %d", len(all_images))
 
-        indexed_images = [(idx, image) for idx, (_, image) in enumerate(all_images)]
+        indexed_images = [(idx, image) for idx, (_, image) in enumerate(all_images)][:2]
 
         global_evaluator = Evaluator()
 
-        print("[DEBUG] Launching multiprocessing...")
+        logger.debug("Launching multiprocessing...")
 
-        with ProcessPoolExecutor(max_workers=2, initializer=init_tools) as executor:
+        with ProcessPoolExecutor(max_workers=10, initializer=init_tools) as executor:
             for batch_idx, batch in enumerate(
                 chunked_iterable(indexed_images, batch_size), start=1
             ):
-                print(f"[DEBUG] Submitting batch #{batch_idx}, size={len(batch)}")
+                logger.debug("Submitting batch #%d, size=%d", batch_idx, len(batch))
 
                 future = executor.submit(process_batch, batch)
 
@@ -148,21 +153,22 @@ def main() -> None:
                 for _idx, partial_data in batch_results:
                     global_evaluator.merge_raw_data(partial_data)
 
-                print(f"[DEBUG] Finished batch #{batch_idx}")
+                logger.debug("Finished batch #%d", batch_idx)
 
-        print("[DEBUG] All evaluations complete. Printing summary...")
+        logger.debug("All evaluations complete. Printing summary...")
         global_evaluator.print_summary()
 
         aggregated_results = global_evaluator.aggregate_results()
-        plot_aggregated_results(aggregated_results, output_dir="eval_plots")
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        result_filename = f"aggregated_results_{timestamp}.json"
+
+        with open(os.path.join("src/g4k/pdf/eval_results", result_filename), "w") as f:
+            json.dump(aggregated_results, f, indent=2)
 
         gc.collect()
 
     except Exception:
-        print("[ERROR] An exception occurred in main():")
-        import traceback
-
-        traceback.print_exc()
+        logger.error("An exception occurred in main():", exc_info=True)
 
 
 if __name__ == "__main__":

@@ -45,4 +45,5 @@ docker/qdrant/qdrant_store
 
 ## Test Notebooks & Python files
 test*.ipynb
+src/g4k/pdf/eval_results
 

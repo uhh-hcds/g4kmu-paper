@@ -175,12 +175,12 @@ class DoclingTool(ToolBase):
 
 def initialize_tools() -> dict:
     """Initialize and return all table extraction tools."""
-    unstructured_tool = UnstructuredTool()
+    # unstructured_tool = UnstructuredTool()
     gmft_tool = GMFTTool()
     img2table_tool = Img2TableTool()
     docling_tool = DoclingTool()
     return {
-        "unstructured": unstructured_tool,
+        # "unstructured": unstructured_tool,
         "gmft": gmft_tool,
         "img2table": img2table_tool,
         "docling": docling_tool,
