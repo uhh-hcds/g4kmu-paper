@@ -2,16 +2,30 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Start vLLM Docker Service",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/vllm.py",
+            "args": [
+                "model=llama_3_1"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Start vLLM Docker Service (dida)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/vllm.py",
+            "console": "integratedTerminal"
+        },
+        {
             "name": "Run QA Evaluation",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/src/g4k/evaluation/qa_evaluation.py",
             "args": [
-                "model=llama_small"
+                "model=llama_3_1"
             ],
-            "env": {
-                "CUDA_VISIBLE_DEVICES": "2"
-            },
             "console": "integratedTerminal"
         },
         {
@@ -23,9 +37,6 @@
                 "model=llama_small",
                 "template_name=./src/g4k/prompts/templates/llama3_finqa_doc.j2"
             ],
-            "env": {
-                "CUDA_VISIBLE_DEVICES": "2"
-            },
             "console": "integratedTerminal"
         },
         {
@@ -36,9 +47,6 @@
             "args": [
                 "model=llama_dida"
             ],
-            "env": {
-                "CUDA_VISIBLE_DEVICES": "1"
-            },
             "console": "integratedTerminal"
         },
         {
@@ -49,10 +57,16 @@
             "args": [
                 "model=sauerkraut_dida dataset=finqa_de"
             ],
-            "env": {
-                "CUDA_VISIBLE_DEVICES": "1"
-            },
             "console": "integratedTerminal"
+        },
+        {
+            "name": "Run FinTab Evaluation",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/g4k/pdf/evaluation_run.py",
+            "env": {
+                "CUDA_VISIBLE_DEVICES": "4"
+            },
         }
     ]
 }

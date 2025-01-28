@@ -8,3 +8,4 @@ top_p: 0.95
 max_model_len: 40000
 tensor_parallel_size: 2
 quantization: null
+tool_call_parser: llama3_json
