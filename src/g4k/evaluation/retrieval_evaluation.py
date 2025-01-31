@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 config_path = str((Path(__file__).parents[3] / "conf").resolve())
 
 
-def prepare_contexts(qa_dataset: Any) -> list[Context]:
+def prepare_contexts(qa_dataset: Any) -> Context:
     """Prepare contexts for the QA dataset."""
     # TODO Put them in somehow in the config
     meta_datas_keys = [
@@ -48,7 +48,7 @@ def prepare_contexts(qa_dataset: Any) -> list[Context]:
     for i in range(len(df)):
         meta_data = MetaData(tags={key: df.iloc[i][key] for key in meta_datas_keys})
         meta_datas.append(meta_data)
-    return Context.from_documents(df["context"].tolist(), meta_datas, df["context_id"].tolist())  # type: ignore
+    return Context.from_documents(df["context"].tolist(), meta_datas, df["context_id"].tolist())
 
 
 def init_db(
@@ -91,10 +91,14 @@ def main(cfg: Config) -> None:
     qa_dataset["context_id"] = qa_dataset["context"].map(uuid_mapping)
 
     ## Retrieve the context from the database
-    contexts = prepare_contexts(qa_dataset)
-    chroma_client = init_db(cfg.vector_db.collection_name, contexts)
+    context_collection = prepare_contexts(qa_dataset)
+    chroma_client = init_db(cfg.vector_db.collection_name, context_collection)
+
+    query = [f"Question about {company_name}: {question}" for company_name, question in zip(qa_dataset["company_name"], qa_dataset["question"])]
+
+
     contexts = get_contexts_from_db(
-        cfg.vector_db.collection_name, chroma_client, qa_dataset["question"], cfg.vector_db.top_k
+        cfg.vector_db.collection_name, chroma_client, query, cfg.vector_db.top_k
     )
 
     # prepare prompt collection
@@ -121,11 +125,12 @@ def main(cfg: Config) -> None:
         meta_datas=meta_datas,
         template_name=cfg.template_name,
     )
+    prompt_collection.prompts = prompt_collection.prompts[:10]
 
     sampling_params = SamplingParams(
         temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens
     )
-    runner = BatchInferenceRunner(sampling_params, cfg.model.model_name)
+    runner = BatchInferenceRunner(sampling_params, cfg.model.model_name, base_url=cfg.base_url)
 
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
@@ -133,7 +138,8 @@ def main(cfg: Config) -> None:
 
     with mlflow.start_run():
         mlflow.log_params(flatten_dict(cfg))
-        mlflow.log_params({"dataset_size": len(qa_dataset)})
+        mlflow.log_params({"dataset_size": len(prompt_collection.prompts)})
+        mlflow.log_params({"context_size": len(context_collection.documents)})
 
         with mlflow.start_span(name="root"):
             responses = runner.run(prompt_collection)
