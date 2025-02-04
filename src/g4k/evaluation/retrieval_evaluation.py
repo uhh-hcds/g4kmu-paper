@@ -140,6 +140,7 @@ def main(cfg: Config) -> None:
         embed_name = "all-mpnet-base-v2"
         embed_func = SentenceTransformerEmbeddingFunction(embed_name)
     else:
+        embed_name = "default"
         embed_func = ef.DefaultEmbeddingFunction()
     ## Retrieve the context from the database
     context_collection = prepare_contexts(qa_dataset)
@@ -186,7 +187,7 @@ def main(cfg: Config) -> None:
         mlflow.log_params({
             "dataset_size": len(prompt_collection.prompts),
             "context_size": len(context_collection.documents),
-            "embedding_function": embed_func,
+            "embedding_function": embed_name,
         })
 
         with mlflow.start_span(name="root"):
