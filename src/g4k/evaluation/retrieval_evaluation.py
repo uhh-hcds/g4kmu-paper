@@ -47,24 +47,32 @@ def prepare_contexts(qa_dataset: Any) -> Context:
         "company_cik",
         "company_founded",
     ]
-    df = qa_dataset[[*meta_datas_keys, "context", "context_id"]].drop_duplicates()
+    df = qa_dataset[[*meta_datas_keys, "summary", "context_id"]].drop_duplicates()
 
     meta_datas = []
     for i in range(len(df)):
         meta_data = MetaData(tags={key: df.iloc[i][key] for key in meta_datas_keys})
         meta_datas.append(meta_data)
-    return Context.from_documents(df["context"].tolist(), meta_datas, df["context_id"].tolist())
+    return Context.from_documents(df["summary"].tolist(), meta_datas, df["context_id"].tolist())
 
 
 def init_db(
     collection_name: str,
-    contexts: list[Context],
+    contexts: Context,
     embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction(),
 ) -> ChromaClient:
     """Initialize the database with the contexts."""
     chroma_client = ChromaClient()
     chroma_client.create_collection(collection_name, overwrite=True, embedding_function=embedding_function)
-    chroma_client.insert_documents(collection_name, vector_store_document=contexts, embedding_function=embedding_function)
+    chroma_client.insert_documents(
+        collection_name,
+        # Note: it is theoretically WRONG to pass `contexts` as argument,
+        # because `vector_store_document` expects a `VectorStoreBatch` object.
+        # Here it happens to work because both have the attribute `documents`,
+        # and that's the only attribute used in the function `insert_documents`.
+        vector_store_document=contexts,
+        embedding_function=embedding_function,
+    )
     return chroma_client
 
 
@@ -92,15 +100,47 @@ def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     load_dotenv(".env.secret")
     enable_mlflow_tracing()
+
+    sampling_params = SamplingParams(
+        temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens
+    )
+    runner = BatchInferenceRunner(sampling_params, cfg.model.model_name, base_url=cfg.base_url)
+    sys_prompt = FileManager(cfg.sys_prompt_path).load_yaml()
+
     # Load dataset from Huggingface
     qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
-    unique_values = qa_dataset["context"].unique()
+    unique_values = list(qa_dataset["context"].unique())
+    
+    # make summary
+    # TODO: track this part with mlflow?
+    prompt_collection = PromptCollection.create_prompts(
+        sys_prompts=sys_prompt["summarize"],
+        user_prompts=unique_values,
+        template_name=cfg.template_name,
+    )
+    responses = runner.run(prompt_collection)
+    summ_mapping = {}
+    for response, context in zip(responses, unique_values):
+        summary = response.response
+        # for debugging purpose
+        # print("***************context***************")
+        # print(context)
+        # print("***************summary***************")
+        # print(summary)
+        # exit()
+        summ_mapping[context] = summary
+    
     uuid_mapping = {val: str(uuid.uuid4()) for val in unique_values}
     qa_dataset["context_id"] = qa_dataset["context"].map(uuid_mapping)
+    qa_dataset["summary"] = qa_dataset["context"].map(summ_mapping)
+    
 
     # define embedding function
-    embed_name = "all-mpnet-base-v2"
-    embed_func = SentenceTransformerEmbeddingFunction(embed_name)
+    if False:
+        embed_name = "all-mpnet-base-v2"
+        embed_func = SentenceTransformerEmbeddingFunction(embed_name)
+    else:
+        embed_func = ef.DefaultEmbeddingFunction()
     ## Retrieve the context from the database
     context_collection = prepare_contexts(qa_dataset)
     chroma_client = init_db(cfg.vector_db.collection_name, context_collection, embed_func)
@@ -127,7 +167,6 @@ def main(cfg: Config) -> None:
         )
         meta_datas.append(meta_data)
 
-    sys_prompt = FileManager(cfg.sys_prompt_path).load_yaml()
     round1 = "round1" if cfg.dataset.language == "en" else "round1_de"
     prompt_collection = PromptCollection.create_prompts(
         sys_prompts=sys_prompt[round1],
@@ -138,19 +177,17 @@ def main(cfg: Config) -> None:
     )
     # prompt_collection.prompts = prompt_collection.prompts[:10]
 
-    sampling_params = SamplingParams(
-        temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens
-    )
-    runner = BatchInferenceRunner(sampling_params, cfg.model.model_name, base_url=cfg.base_url)
-
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
     mlflow.set_experiment(experiment_name=cfg.mlflow.experiment_id)
 
     with mlflow.start_run():
         mlflow.log_params(flatten_dict(cfg))
-        mlflow.log_params({"dataset_size": len(prompt_collection.prompts)})
-        mlflow.log_params({"context_size": len(context_collection.documents)})
+        mlflow.log_params({
+            "dataset_size": len(prompt_collection.prompts),
+            "context_size": len(context_collection.documents),
+            "embedding_function": embed_func,
+        })
 
         with mlflow.start_span(name="root"):
             responses = runner.run(prompt_collection)
