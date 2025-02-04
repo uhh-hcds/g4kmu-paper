@@ -19,6 +19,9 @@ from encourage.prompts.meta_data import MetaData
 from encourage.vector_store import ChromaClient
 from vllm import SamplingParams
 
+from chromadb import EmbeddingFunction
+import chromadb.utils.embedding_functions as ef
+
 from g4k.evaluation.config import Config
 from g4k.file_manager import FileManager
 from g4k.utils import flatten_dict
@@ -54,11 +57,12 @@ def prepare_contexts(qa_dataset: Any) -> Context:
 def init_db(
     collection_name: str,
     contexts: list[Context],
+    embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction,
 ) -> ChromaClient:
     """Initialize the database with the contexts."""
     chroma_client = ChromaClient()
-    chroma_client.create_collection(collection_name, overwrite=True)
-    chroma_client.insert_documents(collection_name, vector_store_document=contexts)
+    chroma_client.create_collection(collection_name, overwrite=True, embedding_function=embedding_function)
+    chroma_client.insert_documents(collection_name, vector_store_document=contexts, embedding_function=embedding_function)
     return chroma_client
 
 
@@ -68,6 +72,7 @@ def get_contexts_from_db(
     query_list: list[str],
     top_k: int,
     meta_datas: list[MetaData] = [MetaData()],
+    embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction(),
 ) -> list[Context]:
     """Get the contexts from the database."""
     if meta_datas != [MetaData()]:
@@ -75,7 +80,7 @@ def get_contexts_from_db(
             "Handling of meta_datas is not implemented yet. Look here for more info: https://docs.trychroma.com/guides#querying-a-collection"
         )
     return [
-        Context.from_documents(chroma_client.query(collection_name, query, top_k))
+        Context.from_documents(chroma_client.query(collection_name, query, top_k, embedding_function))
         for query in query_list
     ]
 
