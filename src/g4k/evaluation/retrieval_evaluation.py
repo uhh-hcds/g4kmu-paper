@@ -6,6 +6,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
 import hydra
 import mlflow
 import pandas as pd
@@ -21,6 +22,7 @@ from vllm import SamplingParams
 
 from chromadb import EmbeddingFunction
 import chromadb.utils.embedding_functions as ef
+from chromadb.utils.embedding_functions.sentence_transformer_embedding_function import SentenceTransformerEmbeddingFunction
 
 from g4k.evaluation.config import Config
 from g4k.file_manager import FileManager
@@ -57,7 +59,7 @@ def prepare_contexts(qa_dataset: Any) -> Context:
 def init_db(
     collection_name: str,
     contexts: list[Context],
-    embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction,
+    embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction(),
 ) -> ChromaClient:
     """Initialize the database with the contexts."""
     chroma_client = ChromaClient()
@@ -88,6 +90,7 @@ def get_contexts_from_db(
 @hydra.main(version_base=None, config_path=config_path, config_name="defaults")
 def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
+    load_dotenv(".env.secret")
     enable_mlflow_tracing()
     # Load dataset from Huggingface
     qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
@@ -95,15 +98,18 @@ def main(cfg: Config) -> None:
     uuid_mapping = {val: str(uuid.uuid4()) for val in unique_values}
     qa_dataset["context_id"] = qa_dataset["context"].map(uuid_mapping)
 
+    # define embedding function
+    embed_name = "all-mpnet-base-v2"
+    embed_func = SentenceTransformerEmbeddingFunction(embed_name)
     ## Retrieve the context from the database
     context_collection = prepare_contexts(qa_dataset)
-    chroma_client = init_db(cfg.vector_db.collection_name, context_collection)
+    chroma_client = init_db(cfg.vector_db.collection_name, context_collection, embed_func)
 
     query = [f"Question about {company_name}: {question}" for company_name, question in zip(qa_dataset["company_name"], qa_dataset["question"])]
 
 
     contexts = get_contexts_from_db(
-        cfg.vector_db.collection_name, chroma_client, query, cfg.vector_db.top_k
+        cfg.vector_db.collection_name, chroma_client, query, cfg.vector_db.top_k, embedding_function=embed_func,
     )
 
     # prepare prompt collection
@@ -130,7 +136,7 @@ def main(cfg: Config) -> None:
         meta_datas=meta_datas,
         template_name=cfg.template_name,
     )
-    prompt_collection.prompts = prompt_collection.prompts[:10]
+    # prompt_collection.prompts = prompt_collection.prompts[:10]
 
     sampling_params = SamplingParams(
         temperature=cfg.model.temperature, max_tokens=cfg.model.max_tokens
