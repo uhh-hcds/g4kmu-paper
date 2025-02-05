@@ -69,10 +69,7 @@ def init_db(
     )
     chroma_client.insert_documents(
         collection_name,
-        # Note: it is theoretically WRONG to pass `contexts` as argument,
-        # because `vector_store_document` expects a `VectorStoreBatch` object.
-        # Here it happens to work because both have the attribute `documents`,
-        # and that's the only attribute used in the function `insert_documents`.
+        # TODO: fix type mismatch: `VectorStoreBatch` vs `Context`
         vector_store_document=contexts,
         embedding_function=embedding_function,
     )
@@ -179,7 +176,6 @@ def main(cfg: Config) -> None:
         meta_datas=meta_datas,
         template_name=cfg.template_name,
     )
-    # prompt_collection.prompts = prompt_collection.prompts[:10]
 
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
