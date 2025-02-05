@@ -136,7 +136,7 @@ def main(cfg: Config) -> None:
     
 
     # define embedding function
-    if False:
+    if True:
         embed_name = "all-mpnet-base-v2"
         embed_func = SentenceTransformerEmbeddingFunction(embed_name)
     else:
