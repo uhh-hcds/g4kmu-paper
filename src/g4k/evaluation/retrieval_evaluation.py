@@ -6,11 +6,16 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
+import chromadb.utils.embedding_functions as ef
 import hydra
 import mlflow
 import pandas as pd
+from chromadb import EmbeddingFunction
+from chromadb.utils.embedding_functions.sentence_transformer_embedding_function import (
+    SentenceTransformerEmbeddingFunction,
+)
 from datasets import load_dataset
+from dotenv import load_dotenv
 from encourage import enable_mlflow_tracing
 from encourage.llm import BatchInferenceRunner
 from encourage.metrics import MeanReciprocalRank
@@ -19,10 +24,6 @@ from encourage.prompts.context import Context, Document
 from encourage.prompts.meta_data import MetaData
 from encourage.vector_store import ChromaClient
 from vllm import SamplingParams
-
-from chromadb import EmbeddingFunction
-import chromadb.utils.embedding_functions as ef
-from chromadb.utils.embedding_functions.sentence_transformer_embedding_function import SentenceTransformerEmbeddingFunction
 
 from g4k.evaluation.config import Config
 from g4k.file_manager import FileManager
@@ -59,11 +60,13 @@ def prepare_contexts(qa_dataset: Any) -> Context:
 def init_db(
     collection_name: str,
     contexts: Context,
-    embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction(),
+    embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction(),  # type: ignore
 ) -> ChromaClient:
     """Initialize the database with the contexts."""
     chroma_client = ChromaClient()
-    chroma_client.create_collection(collection_name, overwrite=True, embedding_function=embedding_function)
+    chroma_client.create_collection(
+        collection_name, overwrite=True, embedding_function=embedding_function
+    )
     chroma_client.insert_documents(
         collection_name,
         # Note: it is theoretically WRONG to pass `contexts` as argument,
@@ -82,7 +85,7 @@ def get_contexts_from_db(
     query_list: list[str],
     top_k: int,
     meta_datas: list[MetaData] = [MetaData()],
-    embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction(),
+    embedding_function: EmbeddingFunction = ef.DefaultEmbeddingFunction(),  # type: ignore
 ) -> list[Context]:
     """Get the contexts from the database."""
     if meta_datas != [MetaData()]:
@@ -90,7 +93,9 @@ def get_contexts_from_db(
             "Handling of meta_datas is not implemented yet. Look here for more info: https://docs.trychroma.com/guides#querying-a-collection"
         )
     return [
-        Context.from_documents(chroma_client.query(collection_name, query, top_k, embedding_function))
+        Context.from_documents(
+            chroma_client.query(collection_name, query, top_k, embedding_function)
+        )
         for query in query_list
     ]
 
@@ -110,7 +115,7 @@ def main(cfg: Config) -> None:
     # Load dataset from Huggingface
     qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
     unique_values = list(qa_dataset["context"].unique())
-    
+
     # make summary
     # TODO: track this part with mlflow?
     prompt_collection = PromptCollection.create_prompts(
@@ -122,35 +127,33 @@ def main(cfg: Config) -> None:
     summ_mapping = {}
     for response, context in zip(responses, unique_values):
         summary = response.response
-        # for debugging purpose
-        # print("***************context***************")
-        # print(context)
-        # print("***************summary***************")
-        # print(summary)
-        # exit()
         summ_mapping[context] = summary
-    
+
     uuid_mapping = {val: str(uuid.uuid4()) for val in unique_values}
     qa_dataset["context_id"] = qa_dataset["context"].map(uuid_mapping)
     qa_dataset["summary"] = qa_dataset["context"].map(summ_mapping)
-    
 
     # define embedding function
-    if True:
-        embed_name = "all-mpnet-base-v2"
-        embed_func = SentenceTransformerEmbeddingFunction(embed_name)
-    else:
-        embed_name = "default"
-        embed_func = ef.DefaultEmbeddingFunction()
+    # to use default:
+    # embed_name = "default"
+    # embed_func = ef.DefaultEmbeddingFunction()
+    embed_name = "all-mpnet-base-v2"
+    embed_func = SentenceTransformerEmbeddingFunction(embed_name)
     ## Retrieve the context from the database
     context_collection = prepare_contexts(qa_dataset)
     chroma_client = init_db(cfg.vector_db.collection_name, context_collection, embed_func)
 
-    query = [f"Question about {company_name}: {question}" for company_name, question in zip(qa_dataset["company_name"], qa_dataset["question"])]
-
+    query = [
+        f"Question about {company_name}: {question}"
+        for company_name, question in zip(qa_dataset["company_name"], qa_dataset["question"])
+    ]
 
     contexts = get_contexts_from_db(
-        cfg.vector_db.collection_name, chroma_client, query, cfg.vector_db.top_k, embedding_function=embed_func,
+        cfg.vector_db.collection_name,
+        chroma_client,
+        query,
+        cfg.vector_db.top_k,
+        embedding_function=embed_func,
     )
 
     # prepare prompt collection
@@ -184,11 +187,13 @@ def main(cfg: Config) -> None:
 
     with mlflow.start_run():
         mlflow.log_params(flatten_dict(cfg))
-        mlflow.log_params({
-            "dataset_size": len(prompt_collection.prompts),
-            "context_size": len(context_collection.documents),
-            "embedding_function": embed_name,
-        })
+        mlflow.log_params(
+            {
+                "dataset_size": len(prompt_collection.prompts),
+                "context_size": len(context_collection.documents),
+                "embedding_function": embed_name,
+            }
+        )
 
         with mlflow.start_span(name="root"):
             responses = runner.run(prompt_collection)
