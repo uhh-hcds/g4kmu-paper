@@ -18,7 +18,7 @@ from datasets import load_dataset
 from dotenv import load_dotenv
 from encourage import enable_mlflow_tracing
 from encourage.llm import BatchInferenceRunner
-from encourage.metrics import MeanReciprocalRank
+from encourage.metrics import MeanReciprocalRank, RecallAtK
 from encourage.prompts import PromptCollection
 from encourage.prompts.context import Context, Document
 from encourage.prompts.meta_data import MetaData
@@ -185,17 +185,19 @@ def main(cfg: Config) -> None:
         with mlflow.start_span(name="root"):
             responses = runner.run(prompt_collection)
 
-        metric = MeanReciprocalRank()
-        result = metric(responses)
-        for response, score in zip(responses, result.raw):
-            response.meta_data[metric.name] = score
+        # Compute and log metrics
+        metrics = [MeanReciprocalRank(), RecallAtK(1), RecallAtK(2)]
+        for metric in metrics:
+            result = metric(responses)
+            for response, score in zip(responses, result.raw):
+                response.meta_data[metric.name] = score
+            mlflow.log_metric(metric.name, result.score)
 
         # Save the output to hydra folder
         json_dump = [flatten_dict(response.to_dict()) for response in responses.response_data]
         FileManager(cfg.output_file_path).dump_json(json_dump)
 
         # Do printing
-        mlflow.log_metric(metric.name, result.score)
         mlflow.log_table(data=pd.DataFrame(json_dump), artifact_file="response.json")
         mlflow.log_text(json.dumps(json_dump, ensure_ascii=True), "responses.json")
         print(f"result={result.score}")
