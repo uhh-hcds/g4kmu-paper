@@ -1,6 +1,6 @@
 """Configuration dataclasses for the hydra modules."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -26,6 +26,7 @@ class Dataset:
     name: str
     split: str
     language: str
+    metadata_keys: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -42,6 +43,8 @@ class VectorDB:
 
     collection_name: str
     top_k: int
+    embedding_function: str = "default"
+    context_summarization: bool = False
 
 
 @dataclass

@@ -34,27 +34,18 @@ logger = logging.getLogger(__name__)
 config_path = str((Path(__file__).parents[3] / "conf").resolve())
 
 
-def prepare_contexts(qa_dataset: Any) -> Context:
+def prepare_contexts(qa_dataset: Any, meta_datas_keys: list[str], use_summary: bool) -> Context:
     """Prepare contexts for the QA dataset."""
-    # TODO Put them in somehow in the config
-    meta_datas_keys = [
-        "report_year",
-        "page_number",
-        "company_symbol",
-        "company_name",
-        "company_sector",
-        "company_industry",
-        "company_headquarters",
-        "company_cik",
-        "company_founded",
-    ]
-    df = qa_dataset[[*meta_datas_keys, "summary", "context_id"]].drop_duplicates()
+    context_column = "summary" if use_summary else "context"
 
-    meta_datas = []
-    for i in range(len(df)):
-        meta_data = MetaData(tags={key: df.iloc[i][key] for key in meta_datas_keys})
-        meta_datas.append(meta_data)
-    return Context.from_documents(df["summary"].tolist(), meta_datas, df["context_id"].tolist())
+    df = qa_dataset[[*meta_datas_keys, context_column, "context_id"]].drop_duplicates()
+
+    meta_datas = [
+        MetaData(tags={key: row[key] for key in meta_datas_keys}) for _, row in df.iterrows()
+    ]
+    return Context.from_documents(
+        df[context_column].tolist(), meta_datas, df["context_id"].tolist()
+    )
 
 
 def init_db(
@@ -113,31 +104,32 @@ def main(cfg: Config) -> None:
     qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
     unique_values = list(qa_dataset["context"].unique())
 
-    # make summary
-    # TODO: track this part with mlflow?
-    prompt_collection = PromptCollection.create_prompts(
-        sys_prompts=sys_prompt["summarize"],
-        user_prompts=unique_values,
-        template_name=cfg.template_name,
-    )
-    responses = runner.run(prompt_collection)
-    summ_mapping = {}
-    for response, context in zip(responses, unique_values):
-        summary = response.response
-        summ_mapping[context] = summary
-
     uuid_mapping = {val: str(uuid.uuid4()) for val in unique_values}
     qa_dataset["context_id"] = qa_dataset["context"].map(uuid_mapping)
-    qa_dataset["summary"] = qa_dataset["context"].map(summ_mapping)
+
+    # make summary
+    if cfg.vector_db.context_summarization and "summary" not in qa_dataset.columns:
+        prompt_collection = PromptCollection.create_prompts(
+            sys_prompts=sys_prompt["summarize"],
+            user_prompts=unique_values,
+            template_name=cfg.template_name,
+        )
+        responses = runner.run(prompt_collection)
+        summ_mapping = {
+            context: response.response for response, context in zip(responses, unique_values)
+        }
+        mlflow.log_dict(summ_mapping, "context_summarization.json")
+
+        qa_dataset["summary"] = qa_dataset["context"].map(summ_mapping)
 
     # define embedding function
-    # to use default:
-    # embed_name = "default"
-    # embed_func = ef.DefaultEmbeddingFunction()
-    embed_name = "all-mpnet-base-v2"
-    embed_func = SentenceTransformerEmbeddingFunction(embed_name)
+    embed_func = SentenceTransformerEmbeddingFunction(cfg.vector_db.embedding_function)
     ## Retrieve the context from the database
-    context_collection = prepare_contexts(qa_dataset)
+    context_collection = prepare_contexts(
+        qa_dataset,
+        meta_datas_keys=cfg.dataset.metadata_keys,
+        use_summary=cfg.vector_db.context_summarization,
+    )
     chroma_client = init_db(cfg.vector_db.collection_name, context_collection, embed_func)
 
     query = [
@@ -187,7 +179,6 @@ def main(cfg: Config) -> None:
             {
                 "dataset_size": len(prompt_collection.prompts),
                 "context_size": len(context_collection.documents),
-                "embedding_function": embed_name,
             }
         )
 

@@ -1,2 +1,4 @@
 collection_name: "finqa"
 top_k: 2
+embedding_function: default   # alternative: all-mpnet-base-v2
+context_summarization: True

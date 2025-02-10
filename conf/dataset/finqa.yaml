@@ -1,3 +1,13 @@
 name: "G4KMU/finqa-german"
 split: "dev"
 language: "en"
+metadata_keys:
+  - report_year
+  - page_number
+  - company_symbol
+  - company_name
+  - company_sector
+  - company_industry
+  - company_headquarters
+  - company_cik
+  - company_founded
