@@ -1,4 +1,5 @@
 collection_name: "finqa"
-top_k: 2
-embedding_function: default   # alternative: all-mpnet-base-v2
+top_k: 5
+embedding_function: "intfloat/multilingual-e5-large-instruct"
+use_instruction_for_embedding: True
 context_summarization: True

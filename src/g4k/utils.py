@@ -5,6 +5,7 @@ from dataclasses import asdict, is_dataclass
 from typing import Any
 
 from dotenv import load_dotenv
+from omegaconf import ListConfig
 
 from g4k.evaluation.config import Config
 
@@ -34,7 +35,7 @@ def _process_values(value: Any) -> dict[str, str | int | float]:
         return {"": str(value)}
     if isinstance(value, (str, int, float)):
         return {"": value}
-    if isinstance(value, list):
+    if isinstance(value, (list, ListConfig)):
         return {
             f"{i}{k0}": v0 for i, v in enumerate(value) for k0, v0 in _process_values(v).items()
         }
@@ -43,7 +44,7 @@ def _process_values(value: Any) -> dict[str, str | int | float]:
             f"_{key}{k0}": v0 for key, v in value.items() for k0, v0 in _process_values(v).items()
         }
     except AttributeError as e:
-        raise ValueError(f"Can not convert value {value} to scalar") from e
+        raise ValueError(f"Can not convert value {value} to scalar. Type is {type(value)}") from e
 
 
 def flatten_dict(config: dict | Config | Any) -> dict[str, str | int | float]:

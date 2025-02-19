@@ -88,6 +88,14 @@ def get_contexts_from_db(
     ]
 
 
+def get_detailed_instruct(query: str) -> str:
+    """Adds task description to query string."""
+    task_description = (
+        "Given a question about a company, retrieve relevant passages that answer the query."
+    )
+    return f"Instruct: {task_description}\nQuery: {query}"
+
+
 @hydra.main(version_base=None, config_path=config_path, config_name="defaults")
 def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
@@ -107,74 +115,79 @@ def main(cfg: Config) -> None:
     uuid_mapping = {val: str(uuid.uuid4()) for val in unique_values}
     qa_dataset["context_id"] = qa_dataset["context"].map(uuid_mapping)
 
-    # make summary
-    if cfg.vector_db.context_summarization and "summary" not in qa_dataset.columns:
-        prompt_collection = PromptCollection.create_prompts(
-            sys_prompts=sys_prompt["summarize"],
-            user_prompts=unique_values,
-            template_name=cfg.template_name,
-        )
-        responses = runner.run(prompt_collection)
-        summ_mapping = {
-            context: response.response for response, context in zip(responses, unique_values)
-        }
-        mlflow.log_dict(summ_mapping, "context_summarization.json")
-
-        qa_dataset["summary"] = qa_dataset["context"].map(summ_mapping)
-
-    # define embedding function
-    embed_func = SentenceTransformerEmbeddingFunction(cfg.vector_db.embedding_function)
-    ## Retrieve the context from the database
-    context_collection = prepare_contexts(
-        qa_dataset,
-        meta_datas_keys=cfg.dataset.metadata_keys,
-        use_summary=cfg.vector_db.context_summarization,
-    )
-    chroma_client = init_db(cfg.vector_db.collection_name, context_collection, embed_func)
-
-    query = [
-        f"Question about {company_name}: {question}"
-        for company_name, question in zip(qa_dataset["company_name"], qa_dataset["question"])
-    ]
-
-    contexts = get_contexts_from_db(
-        cfg.vector_db.collection_name,
-        chroma_client,
-        query,
-        cfg.vector_db.top_k,
-        embedding_function=embed_func,
-    )
-
-    # prepare prompt collection
-    question, answer = ("question", "program_answer")
-    meta_datas = []
-    for i in range(len(qa_dataset)):
-        meta_data = MetaData(
-            {
-                "reference_answer": qa_dataset[answer][i],
-                "id": qa_dataset["id"][i],
-                "reference_document": Document(
-                    id=str(qa_dataset["context_id"][i]), content=qa_dataset["context"][i]
-                ),
-            }
-        )
-        meta_datas.append(meta_data)
-
-    round1 = "round1" if cfg.dataset.language == "en" else "round1_de"
-    prompt_collection = PromptCollection.create_prompts(
-        sys_prompts=sys_prompt[round1],
-        user_prompts=qa_dataset[question],
-        contexts=contexts,
-        meta_datas=meta_datas,
-        template_name=cfg.template_name,
-    )
-
     ## Run the Inference
     mlflow.set_tracking_uri(cfg.mlflow.uri)
     mlflow.set_experiment(experiment_name=cfg.mlflow.experiment_id)
 
     with mlflow.start_run():
         mlflow.log_params(flatten_dict(cfg))
+
+        # make summary
+        if cfg.vector_db.context_summarization:
+            prompt_collection = PromptCollection.create_prompts(
+                sys_prompts=sys_prompt["summarize"],
+                user_prompts=unique_values,
+                template_name=cfg.template_name,
+            )
+            with mlflow.start_span(name="root"):
+                responses = runner.run(prompt_collection)
+
+            summ_mapping = {
+                context: response.response for response, context in zip(responses, unique_values)
+            }
+            qa_dataset["summary"] = qa_dataset["context"].map(summ_mapping)
+            mlflow.log_dict(summ_mapping, "context_summarization.json")
+
+        # define embedding function
+        embed_func = SentenceTransformerEmbeddingFunction(cfg.vector_db.embedding_function)
+        ## Retrieve the context from the database
+        context_collection = prepare_contexts(
+            qa_dataset,
+            meta_datas_keys=cfg.dataset.metadata_keys,
+            use_summary=cfg.vector_db.context_summarization,
+        )
+        chroma_client = init_db(cfg.vector_db.collection_name, context_collection, embed_func)
+
+        query = [
+            f"Question about {company_name}: {question}"
+            for company_name, question in zip(qa_dataset["company_name"], qa_dataset["question"])
+        ]
+
+        if cfg.vector_db.use_instruction_for_embedding:
+            query = [get_detailed_instruct(question) for question in query]
+
+        contexts = get_contexts_from_db(
+            cfg.vector_db.collection_name,
+            chroma_client,
+            query,
+            cfg.vector_db.top_k,
+            embedding_function=embed_func,
+        )
+
+        # prepare prompt collection
+        question, answer = ("question", "program_answer")
+        meta_datas = []
+        for i in range(len(qa_dataset)):
+            meta_data = MetaData(
+                {
+                    "reference_answer": qa_dataset[answer][i],
+                    "id": qa_dataset["id"][i],
+                    "reference_document": Document(
+                        id=str(qa_dataset["context_id"][i]), content=qa_dataset["context"][i]
+                    ),
+                }
+            )
+            meta_datas.append(meta_data)
+
+        round1 = "round1" if cfg.dataset.language == "en" else "round1_de"
+        prompt_collection = PromptCollection.create_prompts(
+            sys_prompts=sys_prompt[round1],
+            user_prompts=qa_dataset[question],
+            contexts=contexts,
+            meta_datas=meta_datas,
+            template_name=cfg.template_name,
+        )
+
         mlflow.log_params(
             {
                 "dataset_size": len(prompt_collection.prompts),
@@ -186,7 +199,7 @@ def main(cfg: Config) -> None:
             responses = runner.run(prompt_collection)
 
         # Compute and log metrics
-        metrics = [MeanReciprocalRank(), RecallAtK(1), RecallAtK(2)]
+        metrics = [MeanReciprocalRank(), RecallAtK(1), RecallAtK(3), RecallAtK(5)]
         for metric in metrics:
             result = metric(responses)
             for response, score in zip(responses, result.raw):
@@ -200,6 +213,7 @@ def main(cfg: Config) -> None:
         # Do printing
         mlflow.log_table(data=pd.DataFrame(json_dump), artifact_file="response.json")
         mlflow.log_text(json.dumps(json_dump, ensure_ascii=True), "responses.json")
+
         print(f"result={result.score}")
 
 
