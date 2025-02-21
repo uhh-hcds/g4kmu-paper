@@ -1,5 +1,5 @@
 collection_name: "finqa"
 top_k: 5
 embedding_function: "intfloat/multilingual-e5-large-instruct"
-use_instruction_for_embedding: True
+retrieval_instruction: "Given a question about a company, retrieve relevant passages that answer the query."
 context_summarization: True

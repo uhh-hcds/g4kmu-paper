@@ -18,11 +18,13 @@ from datasets import load_dataset
 from dotenv import load_dotenv
 from encourage import enable_mlflow_tracing
 from encourage.llm import BatchInferenceRunner
+from encourage.llm.response_wrapper import ResponseWrapper
 from encourage.metrics import MeanReciprocalRank, RecallAtK
 from encourage.prompts import PromptCollection
 from encourage.prompts.context import Context, Document
 from encourage.prompts.meta_data import MetaData
 from encourage.vector_store import ChromaClient
+from openai.types.chat import ChatCompletion
 from vllm import SamplingParams
 
 from g4k.evaluation.config import Config
@@ -88,12 +90,44 @@ def get_contexts_from_db(
     ]
 
 
-def get_detailed_instruct(query: str) -> str:
-    """Adds task description to query string."""
-    task_description = (
-        "Given a question about a company, retrieve relevant passages that answer the query."
+def get_retrieval_responses(
+    qa_dataset: pd.DataFrame, retrieved_documents: list[Context]
+) -> ResponseWrapper:
+    """Get default response from retrieved documents."""
+    # prepare prompt collection
+    answer_column = "program_answer"
+    meta_datas = []
+    for i in range(len(qa_dataset)):
+        meta_data = MetaData(
+            {
+                "reference_answer": qa_dataset[answer_column][i],
+                "id": qa_dataset["id"][i],
+                "reference_document": Document(
+                    id=str(qa_dataset["context_id"][i]), content=qa_dataset["context"][i]
+                ),
+            }
+        )
+        meta_datas.append(meta_data)
+
+    prompt_collection = PromptCollection.create_prompts(
+        sys_prompts="Some system prompt.",
+        user_prompts=["Some user prompt."] * len(qa_dataset),
+        contexts=retrieved_documents,
+        meta_datas=meta_datas,
     )
-    return f"Instruct: {task_description}\nQuery: {query}"
+
+    mock_llm_response = [
+        ChatCompletion(
+            id=f"mock-response-{i}",
+            choices=[],
+            created=0,
+            model="mock",
+            object="chat.completion",
+        )
+        for i in range(len(prompt_collection.prompts))
+    ]
+
+    return ResponseWrapper.from_prompt_collection(mock_llm_response, prompt_collection)
 
 
 @hydra.main(version_base=None, config_path=config_path, config_name="defaults")
@@ -148,55 +182,33 @@ def main(cfg: Config) -> None:
         )
         chroma_client = init_db(cfg.vector_db.collection_name, context_collection, embed_func)
 
-        query = [
+        queries = [
             f"Question about {company_name}: {question}"
             for company_name, question in zip(qa_dataset["company_name"], qa_dataset["question"])
         ]
 
-        if cfg.vector_db.use_instruction_for_embedding:
-            query = [get_detailed_instruct(question) for question in query]
+        if cfg.vector_db.retrieval_instruction:
+            queries = [
+                f"Instruct: {cfg.vector_db.retrieval_instruction}\nQuery: {query}"
+                for query in queries
+            ]
 
         contexts = get_contexts_from_db(
             cfg.vector_db.collection_name,
             chroma_client,
-            query,
+            queries,
             cfg.vector_db.top_k,
             embedding_function=embed_func,
         )
 
-        # prepare prompt collection
-        question, answer = ("question", "program_answer")
-        meta_datas = []
-        for i in range(len(qa_dataset)):
-            meta_data = MetaData(
-                {
-                    "reference_answer": qa_dataset[answer][i],
-                    "id": qa_dataset["id"][i],
-                    "reference_document": Document(
-                        id=str(qa_dataset["context_id"][i]), content=qa_dataset["context"][i]
-                    ),
-                }
-            )
-            meta_datas.append(meta_data)
-
-        round1 = "round1" if cfg.dataset.language == "en" else "round1_de"
-        prompt_collection = PromptCollection.create_prompts(
-            sys_prompts=sys_prompt[round1],
-            user_prompts=qa_dataset[question],
-            contexts=contexts,
-            meta_datas=meta_datas,
-            template_name=cfg.template_name,
-        )
+        responses = get_retrieval_responses(qa_dataset=qa_dataset, retrieved_documents=contexts)
 
         mlflow.log_params(
             {
-                "dataset_size": len(prompt_collection.prompts),
+                "dataset_size": len(qa_dataset["question"]),
                 "context_size": len(context_collection.documents),
             }
         )
-
-        with mlflow.start_span(name="root"):
-            responses = runner.run(prompt_collection)
 
         # Compute and log metrics
         metrics = [MeanReciprocalRank(), RecallAtK(1), RecallAtK(3), RecallAtK(5)]

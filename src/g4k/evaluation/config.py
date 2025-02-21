@@ -44,7 +44,7 @@ class VectorDB:
     collection_name: str
     top_k: int
     embedding_function: str = "default"
-    use_instruction_for_embedding: bool = False
+    retrieval_instruction: str | None = None
     context_summarization: bool = False
 
 
