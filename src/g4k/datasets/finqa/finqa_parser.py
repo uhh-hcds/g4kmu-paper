@@ -22,16 +22,19 @@ class FinQAParser:
         ("table_min", min),
     ]
 
-    def __init__(self, program_solution: str, table: str) -> None:
+    def __init__(self, table: str) -> None:
         """Initialize and compute the program."""
-        self.program_solution = program_solution
         self.table_str = table
         self.table_list = FinQAParser.parse_table(table)
+
+    def parse(self, program_solution: str) -> str:
+        """Parse a program to give result."""
+        self.program_solution = program_solution
         ans, end = self.parse_prog(0)
         ans_str = ("yes" if ans else "no") if isinstance(ans, bool) else str(ans)
         if end != len(self.program_solution):
             raise ValueError("extra string at end")
-        self.program_answer = ans_str
+        return ans_str
 
     @classmethod
     def parse_table(cls, table: str) -> list[list[str]]:
