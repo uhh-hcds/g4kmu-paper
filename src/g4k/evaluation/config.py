@@ -1,6 +1,6 @@
 """Configuration dataclasses for the hydra modules."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -16,6 +16,7 @@ class Model:
     top_p: float = 0.95
     tensor_parallel_size: int = 1
     quantization: str | None = None
+    tool_call_parser: str | None = None
 
 
 @dataclass
@@ -25,6 +26,7 @@ class Dataset:
     name: str
     split: str
     language: str
+    metadata_keys: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -41,6 +43,9 @@ class VectorDB:
 
     collection_name: str
     top_k: int
+    embedding_function: str = "default"
+    retrieval_instruction: str | None = None
+    context_summarization: bool = False
 
 
 @dataclass
@@ -54,3 +59,5 @@ class Config:
     sys_prompt_path: str
     output_file_path: str
     template_name: str
+    vllm_port: int
+    base_url: str

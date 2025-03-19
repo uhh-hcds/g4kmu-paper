@@ -7,3 +7,4 @@ max_tokens: 1000
 top_p: 0.95
 max_model_len: 40000
 tensor_parallel_size: 1
+tool_call_parser: llama3_json
