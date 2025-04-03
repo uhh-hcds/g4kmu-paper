@@ -1,3 +1,0 @@
-psycopg2-binary
-mlflow==2.18.0
-google-cloud-storage
