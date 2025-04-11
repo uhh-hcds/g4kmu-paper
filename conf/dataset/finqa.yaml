@@ -1,7 +1,8 @@
 name: "G4KMU/finqa-german"
+runner_name: "G4KMU/finqa-german"
 split: "dev"
 language: "en"
-metadata_keys:
+meta_data_keys:
   - report_year
   - page_number
   - company_symbol
@@ -11,3 +12,9 @@ metadata_keys:
   - company_headquarters
   - company_cik
   - company_founded
+context_key: "context"
+answer_key: "program_answer"
+retrieval_instruction: "Given a question about a company, retrieve relevant passages that answer the query."
+tool_name: ""
+sys_prompt_path: ./src/g4k/prompts/sys_prompts/finqa.yaml
+template_name: ./src/g4k/prompts/templates/llama3_finqa_doc.j2

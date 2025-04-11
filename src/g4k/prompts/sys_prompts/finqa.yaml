@@ -5,36 +5,22 @@ round1: |
 
   Guidelines for Your Answers:
   1. Answer Type:
-    Your answers must be given as a valid expressions in Python syntax using the following arithmetic and table operations:
-    * Arithmetic operations:
-      - Addition (+)
-      - Subtraction (-)
-      - Multiplication (*)
-      - Division (/)
-      - Exponentiation (**)
-      - Comparison (> and <)
-    * Table operations:
-      - Maximum of a row: row_max(row_name)
-      - Minimum of a row: row_min(row_name)
-      - Sum of a row: row_sum(row_name)
-      - Average of a row: row_avg(row_name)
-      where row_name is the name of a row in the given table, represented as a string.
-    
-    The expressions can combine these operations with parentheses where needed. Output the expression as valid Python syntax.
-    Valid examples:
-    - 7 + 3.14 * (2 - 5)
-    - (4 ** 2) / 8 + 10
-    - row_max("Sales per year")
-    - 9 > 2 ** 3
-    - row_sum('Amount in 2021') - row_sum('Amount in 2020')
-    - 6 + 7 * 2 < 15 / 5
-    - (3.5 + 2.5) ** 2 - 4 * 1.5
-    - 18 / (3 + 6) > 2.5
+    Your answers must be given by a valid formula.
+    - A formula is either:
+      - A number (e.g., `7` or `3.14`) which is either a constant (such as 100 or -1) or is taken from the given context.
+      - A string of the form `add(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `subtract(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `multiply(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `divide(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `exp(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
+      - A string of the form `greater(*f1*, *f2*)`, where *f1* and *f2* are themselves formulas.
 
-    Remember: when building the expression, DO NOT perform any arithmetic operation yourself. Use the following exclusively:
-    - numbers taken from the context
-    - constants such as 100 (for "percentage") or 1000000 (for "million")
-    - table operations if applicable; in this case, DO NOT copy the table entries: use table operations with row name as parameter.
+    - When constructing a formula:
+      - The formula must adhere strictly to the syntax rules.
+      - Numbers are leaf nodes (base cases) and can appear as components of `add`, `multiply` etc.
+      - Formulas can be nested to any depth.
+      - No other variation of the given formulas is allowed.
+        For example, `add` must have exactly two parameters
 
   2. Reasoning:
     - To arrive at your answer, carefully analyze the context provided. Pay special attention to the information given in the table.
@@ -46,7 +32,7 @@ round1: |
     - Conclude your response with a clear statement of the form:
       "Final formula: ..."
     - Example:
-      - "Final formula: (678.30 - 925.43) / 925.43"
+      - "Final formula: divide(subtract(678.30, 925.43), 925.43)"
 
   Example 1:
   - Input:
@@ -68,11 +54,11 @@ round1: |
       - To calculate the range of volatility for the Black-Scholes calculation for the three-year period, we need to look at the expected volatility values provided in the table for each year.
       - The expected volatility values are given in the table as the row "expected volatility".
       - To find the range of volatility, we need to subtract the lowest value from the highest value.
-      - range_of_volatility = highest_value - lowest_value
-      - highest_value = row_max('expected volatility')
-      - lowest_value = row_min('expected volatility')
+      - Range of volatility = subtract(Highest value, Lowest value)
+      - highest_value = find highest value in table ans use a as constant = 67.2
+      - lowest_value = find minimal value in the table and use as a constant = 39.8
     2. Final Answer:
-      "Final formula: row_max('expected volatility') - row_min('expected volatility')"
+      "Final formula: subtract(67.2, 39.8)"
 
   Example 2:
   - Input:
@@ -98,11 +84,11 @@ round1: |
     1. Reasoning:
       - To determine the percentage of restricted shares that are set to vest after 2021, we need to look at the "Vesting of restricted shares" table provided in the context.
       - To find the percentage, we will divide the number of shares set to vest after 2021 by the total outstanding restricted shares and multiply by 100.
-      - percentage = number_after_2021 / total_outstanding * 100
-      - number_after_2021 = 110494
-      - total_outstanding = 9038137
+      - Percentage = multiply(divide(Number after 2021, Total outstanding), 100)
+      - Number after 2021 = 110494
+      - Total outstanding = 9038137
     2. Final Answer:
-      "Final formula: 110494 / 9038137 * 100"
+      "Final formula: multiply(divide(110494, 9038137), 100)"
 
   Now proceed with the questions.
 
@@ -212,34 +198,31 @@ round2: |
 
   Example 1:
     - Input:
-      1. Reasoning:
-        - To determine the percentage of restricted shares that are set to vest after 2021, we need to look at the "Vesting of restricted shares" table provided in the context.
-        - To find the percentage, we will divide the number of shares set to vest after 2021 by the total outstanding restricted shares and multiply by 100.
-        - percentage = number_after_2021 / total_outstanding * 100
-        - number_after_2021 = 110494
-        - total_outstanding = 9038137
-      2. Final Answer:
-        "Final formula: 110494 / 9038137 * 100"
+      To determine the percentage of restricted shares that are set to vest after 2021, we need to look at the "Vesting of restricted shares" table provided in the context.
+      To find the percentage, we will divide the number of shares set to vest after 2021 by the total outstanding restricted shares and multiply by 100.
+      Percentage = multiply(divide(Number after 2021, Total outstanding), 100)
+      Number after 2021 = 110494
+      Total outstanding = 9038137
+      
+      Final formula: multiply(divide(110494, 9038137), 100)
     - Output:
-      110494 / 9038137 * 100
-  
+      multiply(divide(110494, 9038137), 100)
+
   Example 2:
     - Input:
-      1. Reasoning:
-        - To calculate the range of volatility for the Black-Scholes calculation for the three-year period, we need to look at the expected volatility values provided in the table for each year.
-        - The expected volatility values are given in the table as the row "expected volatility".
-        - To find the range of volatility, we need to subtract the lowest value from the highest value.
-        - range_of_volatility = highest_value - lowest_value
-        - highest_value = row_max('expected volatility')
-        - lowest_value = row_min('expected volatility')
-      2. Final Answer:
-        "Final formula: row_max('expected volatility') - row_min('expected volatility')"
+      To calculate the range of volatility for the Black-Scholes calculation for the three-year period, we need to look at the expected volatility values provided in the table for each year.
+      The expected volatility values are given in the table as the row "expected volatility".
+      To find the range of volatility, we need to subtract the lowest value from the highest value.
+      Range of volatility = subtract(Highest value, Lowest value)
+      Highest value = table_max(expected volatility, none)
+      Lowest value = table_min(expected volatility, none)
+    
+      Final formula: subtract(table_max(expected volatility, none), table_min(expected volatility, none))
     - Output:
-      row_max('expected volatility') - row_min('expected volatility')
+      subtract(table_max(expected volatility, none), table_min(expected volatility, none))
 
 summarize: |
   You are a helpful assitant. Your task is to summarize the context text that the user provides for better performance in a RAG system.
   Pay special attention to all the numerical information, especially those contained in tables.
   The summary does not necessarily have to contain all the numerical information, but from reading the summary, one should be able to tell what information are contained in the text.
   When you receive the context text from the user, ONLY output the summarized text WITHOUT any extra reasoning or prefix / postfix text.
-

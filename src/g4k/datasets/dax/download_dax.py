@@ -24,11 +24,17 @@ def get_links(url: str) -> pd.DataFrame:
     response = requests.get(url)
     soup = BeautifulSoup(response.content, "html.parser")
     table = soup.find(class_="ath_table")
-    list_table = table_data_text(table)
-    df = pd.DataFrame(list_table[1:], columns=list_table[0])
-
-    df["links"] = [a.get("href") for a in table.find_all("a", href=re.compile("^https?://www.boe"))]
-    return df
+    if table and isinstance(table, Tag):
+        list_table = table_data_text(table)
+        df = pd.DataFrame(list_table[1:], columns=list_table[0])
+        # Only get href from elements that are Tags (not NavigableString or other PageElement types)
+        df["links"] = [
+            a.get("href")
+            for a in table.find_all("a", href=re.compile("^https?://www.boe"))
+            if isinstance(a, Tag)
+        ]
+        return df
+    return pd.DataFrame()
 
 
 def table_data_text(table: Tag) -> list[list[str]]:
@@ -40,18 +46,20 @@ def table_data_text(table: Tag) -> list[list[str]]:
     """
 
     def row_get_data_text(tr: Tag, col_tag: str = "td") -> list[str]:  # td (data) or th (header)
-        return [td.get_text(strip=True) for td in tr.find_all(col_tag)]
+        return [td.get_text(strip=True) for td in tr.find_all(col_tag) if isinstance(td, Tag)]
 
     rows = []
     trs = table.find_all("tr")
 
     # Check for header row
-    if trs and (header_row := row_get_data_text(trs[0], "th")):
+    if trs and isinstance(trs[0], Tag) and (header_row := row_get_data_text(trs[0], "th")):
         rows.append(header_row)
-        trs = trs[1:]
+        trs = trs[1:]  # type: ignore
 
-    # Process data rows
-    rows.extend(row_get_data_text(tr, "td") for tr in trs)
+    # Process data rows and ensure we're only using Tag objects
+    for tr in trs:
+        if isinstance(tr, Tag):
+            rows.append(row_get_data_text(tr, "td"))
 
     return rows
 
@@ -89,7 +97,7 @@ def process_page_content(content: str) -> Any:
     soup = BeautifulSoup(content, "html.parser")
     tables = soup.find_all("table")
 
-    if len(tables) > 10:
+    if len(tables) > 10 and isinstance(tables[10], Tag):
         list_table = table_data_text(tables[10])
         indexes = [
             re.sub(r"[0-9]", "", x.replace(",", ""))
@@ -97,8 +105,10 @@ def process_page_content(content: str) -> Any:
         ]
         indexes = add_footnotes(indexes)
         data = list(list_table[2:])
-        profil = soup.find("td", style="border:0px solid #CCC; padding:10px;").get_text(strip=True)
-        return data, indexes, list_table[1], profil
+        td_element = soup.find("td", style="border:0px solid #CCC; padding:10px;")
+        if td_element and isinstance(td_element, Tag):
+            profil = td_element.get_text(strip=True)
+            return data, indexes, list_table[1], profil
 
     return [], []
 

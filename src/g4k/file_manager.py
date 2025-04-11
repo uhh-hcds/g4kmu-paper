@@ -5,6 +5,20 @@ from pathlib import Path
 from typing import Any, Union
 
 import yaml
+from pydantic import BaseModel
+
+
+class PydanticEncoder(json.JSONEncoder):
+    """Some metrics return pydantic objects in their outputs (e.g., Verdicts).
+
+    This custom encoder converts pydantic objects to plain python dict before json serialization.
+    """
+
+    def default(self, obj: Any) -> Any:
+        """Convert Pydantic models to dict before serializing to JSON."""
+        if isinstance(obj, BaseModel):
+            return obj.model_dump()
+        return super().default(obj)
 
 
 class FileManager:
@@ -103,16 +117,22 @@ class FileManager:
         """
         return json.loads(self.read())
 
-    def dump_json(self, data: Any, ensure_ascii: bool = False) -> None:
+    def dump_json(
+        self, data: Any, ensure_ascii: bool = False, pydantic_encoder: bool = False
+    ) -> None:
         """Dump data to a JSON file.
 
         Args:
             data (Any): The data to write to the JSON file.
             ensure_ascii (bool): Whether to escape non-ASCII characters in the output.
+            pydantic_encoder (bool): Whether to use the PydanticEncoder to serialize
             kwargs: Additional keyword arguments to pass to json.dumps.
 
         """
-        self.write(json.dumps(data, ensure_ascii=ensure_ascii))
+        encoder = None
+        if pydantic_encoder:
+            encoder = PydanticEncoder
+        self.write(json.dumps(data, ensure_ascii=ensure_ascii, cls=encoder))
 
     def load_yaml(self) -> Any:
         """Load data from a YAML file.

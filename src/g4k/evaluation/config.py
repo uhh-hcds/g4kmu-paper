@@ -1,6 +1,7 @@
 """Configuration dataclasses for the hydra modules."""
 
 from dataclasses import dataclass, field
+from typing import Union
 
 
 @dataclass
@@ -26,7 +27,14 @@ class Dataset:
     name: str
     split: str
     language: str
-    metadata_keys: list[str] = field(default_factory=list)
+    context_key: str
+    answer_key: str
+    sys_prompt_path: str
+    tool_name: str = ""
+    runner_name: str = ""
+    meta_data_keys: list[str] = field(default_factory=list)
+    retrieval_instruction: str = ""
+    template_name: str = ""
 
 
 @dataclass
@@ -44,8 +52,16 @@ class VectorDB:
     collection_name: str
     top_k: int
     embedding_function: str = "default"
-    retrieval_instruction: str | None = None
-    context_summarization: bool = False
+
+
+@dataclass
+class RAGConfig:
+    """RAG configuration."""
+
+    method: str = ""
+    prompt: str | None = None
+    retrieval_only: bool = False
+    template_name: str = ""
 
 
 @dataclass
@@ -56,8 +72,8 @@ class Config:
     dataset: Dataset
     mlflow: MLFlowConfig
     vector_db: VectorDB
-    sys_prompt_path: str
-    output_file_path: str
-    template_name: str
+    rag: RAGConfig
+    metrics: list[Union[str, dict[str, dict[str, str]]]]
+    output_folder: str
     vllm_port: int
     base_url: str

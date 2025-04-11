@@ -4,15 +4,29 @@ hydra:
     dir: outputs/${now:%y-%m-%d_%H:%M}_${model.model_name_short}
 
 defaults:
-  - model: llama_3_1_dida
+  - model: llama_3_1
   - dataset: finqa
   - mlflow: finqa
   - vector_db: chroma
+  - rag: known_context
   - _self_
 
-subset: ""
-sys_prompt_path: ./src/g4k/prompts/sys_prompts/finqa.yaml
-output_file_path: outputs/${now:%y-%m-%d_%H:%M}_${model.model_name_short}/inference_log.json
-template_name: ./src/g4k/prompts/templates/llama3_finqa.j2
+metrics:
+  - F1
+  - BLEU:
+      n_grams: 1
+  - NumberMatch
+  - MeanReciprocalRank
+  - RecallAtK:
+      k: 1
+  - ROUGE:
+      rouge_type: rouge1
+  - GeneratedAnswerLength
+  - ReferenceAnswerLength
+  - ContextLength
+  - GLEU
+  - ExactMatch
+
+output_folder: outputs/${now:%y-%m-%d_%H:%M}_${model.model_name_short}
+base_url: http://localhost:${vllm_port}/v1/
 vllm_port: 18123
-base_url: http://localhost:18123/v1/

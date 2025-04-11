@@ -1,4 +1,4 @@
-"""Postprocessing for classical postprocessing of LLM answers."""
+"""Postprocessing for FinQA of LLM answers."""
 
 import logging
 
@@ -6,9 +6,13 @@ from g4k.datasets.finqa.finqa_parser import FinQAParser
 
 logger = logging.getLogger(__name__)
 
-def extract_answer(response_text: str, table: str) -> str:
+
+def extract_answer(response_text: str | None, table: str) -> str:
     """Extract the answer from the response text."""
-    return extract_answer_python(response_text, table)
+    if response_text is None:
+        return "None"
+    return extract_answer_finqa(response_text, table)
+
 
 def extract_answer_finqa(response_text: str, table: str) -> str:
     """Extract the answer from the response text."""
@@ -18,6 +22,7 @@ def extract_answer_finqa(response_text: str, table: str) -> str:
     except (TypeError, ValueError, ZeroDivisionError):
         program_answer = "None"
     return program_answer
+
 
 def extract_answer_python(response_text: str, table: str) -> str:
     """Extract the answer from a Python expression."""
@@ -32,10 +37,7 @@ def extract_answer_python(response_text: str, table: str) -> str:
         parser = FinQAParser(table)
         program_answer = eval(
             response_text,
-            {
-                k: lambda row_name, v=v: v(parser.read_table(row_name))
-                for k, v in row_ops.items()
-            }
+            {k: lambda row_name, v=v: v(parser.read_table(row_name)) for k, v in row_ops.items()},
         )
     except (SyntaxError, ZeroDivisionError, TypeError, ValueError, NameError):
         return "None"

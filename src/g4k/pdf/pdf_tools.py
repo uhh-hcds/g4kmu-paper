@@ -3,9 +3,13 @@
 This module defines tools for extracting tables from PDFs, converting them to HTML.
 """
 
+import re
 from abc import ABC, abstractmethod
 from typing import Any, List
 
+import fitz  # PyMuPDF
+import pandas as pd
+import pypdf_table_extraction
 from docling.backend.docling_parse_v2_backend import DoclingParseV2DocumentBackend
 from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import (
@@ -21,10 +25,11 @@ from gmft.detectors.tatr import TATRDetector
 from gmft_pymupdf import PyMuPDFDocument
 from img2table.document import PDF
 from img2table.ocr import TesseractOCR
-
-# from img2table.tables.objects.extraction import ExtractedTable
+from llama_parse import LlamaParse
 from unstructured.documents.elements import Table
 from unstructured.partition.pdf import partition_pdf
+
+API_KEY = "llx-Pjq9QvHcIRWc0Dd65fMZ0uJNdgogbvTzARo6iLDl2wUJGuuI"
 
 
 class ToolBase(ABC):
@@ -52,18 +57,22 @@ class UnstructuredTool(ToolBase):
 
     def extract_tables(self, pdf_file: str) -> List[Table]:
         """Uses Unstructured Tool to extract tables from a PDF file."""
-        elements = partition_pdf(
-            filename=pdf_file,
-            infer_table_structure=True,
-            strategy="hi_res",
-            languages=["eng"],
-            model_name="yolox",
-        )
-        tables: List[Table] = []
-        for el in elements:
-            if isinstance(el, Table):
-                tables.append(el)
-        return tables
+        try:
+            elements = partition_pdf(
+                filename=pdf_file,
+                infer_table_structure=True,
+                strategy="hi_res",
+                languages=["eng"],
+                model_name="yolox",
+            )
+            tables: List[Table] = []
+            for el in elements:
+                if isinstance(el, Table):
+                    tables.append(el)
+            return tables
+        except Exception as e:
+            print(f"Error extracting tables: {e}")
+            return []
 
     def convert_to_html(self, tables: Table) -> Any:
         """Convert extracted table data using Unstructured Tool to HTML format."""
@@ -98,13 +107,23 @@ class GMFTTool(ToolBase):
 
     def extract_tables(self, pdf_file: str) -> List[CroppedTable]:
         """Extract tables from a PDF file using GMFT."""
-        return self.ingest_pdf(pdf_file)
+        try:
+            return self.ingest_pdf(pdf_file)
+        except Exception as e:
+            print(f"Error extracting tables: {e}")
+            return []
 
     def convert_to_html(self, tables: List[CroppedTable]) -> Any:
         """Convert extracted table data using GMFT Tool to HTML format."""
-        ft = self.formatter.extract(tables)
         try:
-            tables_html = ft.df().fillna("").to_html()
+            # Process each table individually if multiple tables are present
+            if len(tables) > 0:
+                # Use the first table if there are multiple
+                table = tables[0]
+                ft = self.formatter.extract(table)
+                tables_html = ft.df().fillna("").to_html()
+            else:
+                tables_html = None
         except Exception as e:
             print(f"Error processing table: {e}")
             tables_html = None
@@ -120,10 +139,14 @@ class Img2TableTool(ToolBase):
     def extract_tables(self, pdf_file: str) -> Any:
         """Uses Img2Table Tool to extract tables from a PDF file."""
         pdf = PDF(pdf_file, detect_rotation=False, pdf_text_extraction=True)
-        extracted_tables = pdf.extract_tables(
-            ocr=self.ocr, implicit_rows=True, borderless_tables=True, min_confidence=50
-        )
-        return extracted_tables[0]
+        try:
+            extracted_tables = pdf.extract_tables(
+                ocr=self.ocr, implicit_rows=True, borderless_tables=True, min_confidence=50
+            )
+            return extracted_tables[0]
+        except TypeError as e:
+            print(f"TypeError encountered: {e}")
+            return ""
 
     def convert_to_html(self, tables: Any) -> Any:
         """Convert extracted table data using Img2Table Tool to HTML format."""
@@ -157,9 +180,12 @@ class DoclingTool(ToolBase):
 
         Returns a list of table objects (Docling-specific).
         """
-        result = self.doc_converter.convert(pdf_file)
-
-        tables = result.document.tables
+        try:
+            result = self.doc_converter.convert(pdf_file)
+            tables = result.document.tables
+        except Exception as e:
+            print(f"Error extracting tables: {e}")
+            tables = []
 
         return tables
 
@@ -173,15 +199,98 @@ class DoclingTool(ToolBase):
         return tables_html
 
 
-def initialize_tools() -> dict:
-    """Initialize and return all table extraction tools."""
-    # unstructured_tool = UnstructuredTool()
-    gmft_tool = GMFTTool()
-    img2table_tool = Img2TableTool()
-    docling_tool = DoclingTool()
-    return {
-        # "unstructured": unstructured_tool,
-        "gmft": gmft_tool,
-        "img2table": img2table_tool,
-        "docling": docling_tool,
+class LlamaParseTool(ToolBase):
+    """Tool for extracting tables from PDFs using LlamaParse."""
+
+    def __init__(self, api_key: str) -> None:
+        self.parser = LlamaParse(
+            api_key=api_key, result_type="markdown", output_tables_as_HTML=True
+        )
+
+    def extract_tables(self, pdf_file: str) -> List[str]:
+        """Extract tables from a PDF file using LlamaParse."""
+        try:
+            result = self.parser.load_data(pdf_file)
+            tables = re.findall(r"(<table>.*?</table>)", result[0].text, re.DOTALL)
+            return tables
+        except Exception as e:
+            print(f"Error extracting tables: {e}")
+            return []
+
+    def convert_to_html(self, tables: List[str]) -> List[str]:
+        """Convert extracted table data to HTML format."""
+        try:
+            return tables
+        except Exception as e:
+            print(f"Error converting tables to HTML: {e}")
+            return []
+
+
+class PyPDFTableExtractionTool(ToolBase):
+    """Tool for extracting tables from PDFs using pypdf_table_extraction."""
+
+    def __init__(self) -> None:
+        pass
+
+    def extract_tables(self, pdf_file: str) -> Any:
+        """Extract tables from a PDF file using pypdf_table_extraction."""
+        try:
+            tables = pypdf_table_extraction.read_pdf(pdf_file, flavor="stream")
+            return [pd.DataFrame(table.df) for table in tables]
+        except Exception as e:
+            print(f"Error extracting tables: {e}")
+            return pypdf_table_extraction.TableList([])
+
+    def convert_to_html(self, tables: Any) -> List[str]:
+        """Convert extracted table data to HTML format."""
+        try:
+            tables_html = [table.to_html() for table in tables]
+            return tables_html
+        except Exception as e:
+            print(f"Error converting tables to HTML: {e}")
+            return []
+
+
+class PyMuPDFTool(ToolBase):
+    """Tool for extracting tables from single-page PDFs using PyMuPDF."""
+
+    def __init__(self) -> None:
+        pass
+
+    def extract_tables(self, pdf_file: str) -> List[pd.DataFrame]:
+        """Extract tables from a single-page PDF file using PyMuPDF."""
+        try:
+            doc = fitz.open(pdf_file)
+            page = doc.load_page(0)
+            tables = page.find_tables(strategy="text")
+            return [pd.DataFrame(table.extract()) for table in tables]
+        except Exception as e:
+            print(f"Error extracting tables: {e}")
+            return []
+
+    def convert_to_html(self, tables: List[pd.DataFrame]) -> List[str]:
+        """Convert extracted table data to HTML format."""
+        try:
+            tables_html = [table.to_html(index=False) for table in tables]
+            return tables_html
+        except Exception as e:
+            print(f"Error converting tables to HTML: {e}")
+            return []
+
+
+def initialize_tools(tools: list[str] = ["all"]) -> dict:
+    """Initialize and return selected table extraction tools. Default is all tools."""
+    available_tools = {
+        # "unstructured": UnstructuredTool(),
+        # "gmft": GMFTTool(),
+        # "img2table": Img2TableTool(),
+        # "docling": DoclingTool(),
+        "pypdf": PyPDFTableExtractionTool(),
+        "llamaparse": LlamaParseTool(API_KEY),
+        "pymupdf": PyMuPDFTool(),
     }
+
+    if tools == ["all"]:
+        return available_tools
+
+    return {name: tool for name, tool in available_tools.items() if name in tools}

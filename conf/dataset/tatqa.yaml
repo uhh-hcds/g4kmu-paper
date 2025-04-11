@@ -1,0 +1,12 @@
+name: "G4KMU/flare-tatqa-german"
+runner_name: "G4KMU/flare-tatqa-german"
+split: "test[:10]"
+language: "en"
+meta_data_keys:
+  - question
+context_key: "context"
+answer_key: "answer"
+tool_name: ""
+sys_prompt_path: src/g4k/prompts/sys_prompts/tatqa.yaml
+retrieval_instruction: "Given a question about a company, retrieve relevant passages that answer the query."
+template_name: ./src/g4k/prompts/templates/llama3_finqa_doc.j2
