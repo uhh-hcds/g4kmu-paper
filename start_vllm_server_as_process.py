@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 from g4k.evaluation.config import Config
 
 # Load environment variables from .env file
-load_dotenv(".env.secret")
+load_dotenv(".env")
 API_KEY = os.getenv("VLLM_API_KEY")
 CUDA_VISIBLE_DEVICES = os.getenv("CUDA_VISIBLE_DEVICES")
 HUGGINGFACE_CACHE_DIR = os.getenv(
@@ -52,6 +52,8 @@ def main(cfg: Config) -> None:
         str(cfg.model.max_model_len),
         "--tensor-parallel-size",
         str(cfg.model.tensor_parallel_size),
+        "--quantization",
+        str(cfg.model.quantization),
     ]
 
     # Execute the serve command

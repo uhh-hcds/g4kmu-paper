@@ -21,7 +21,7 @@ def main(cfg: RAGASConfig) -> None:
 
     Note: The output, including all run-related information, is stored in the outputs folder.
     """
-    logger.info(f"Config: {"-" * 20}\n{cfg}\n{"-" * 20}")
+    logger.info(f"Config: {'-' * 20}\n{cfg}\n{'-' * 20}")
 
     generator_llm = Ollama(
         model=cfg.generator_llm["model_name"],

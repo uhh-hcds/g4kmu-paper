@@ -54,6 +54,8 @@ class DataLoader:
                     "tables": tables,
                     "annotations": annotations,
                     "html_source": sample["html"],
+                    "split": sample["split"],
+                    "table_id": sample["table_id"],
                 }
         if missing_data > 0:
             logging.info(f"Missing data for {missing_data} files.")

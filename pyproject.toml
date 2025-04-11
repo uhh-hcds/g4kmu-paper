@@ -1,6 +1,6 @@
 [project]
 name = "g4k"
-version = "0.1.2"
+version = "0.1.3"
 description = "Genial4KMU"
 readme = "README.md"
 requires-python = ">= 3.12.4"
@@ -8,7 +8,7 @@ authors = [{ name = "dida Datenschmiede GmbH", email = "info@dida.do" }]
 dependencies = [
     "gmft>=0.4.0",
     "grandalf>=0.8",
-    "httpx>=0.26.0",
+    "httpx>=0.28.1",
     "langchain-community>=0.2.12",
     "langchain-core>=0.2.32",
     "langchain_huggingface>=0.0.3",
@@ -40,7 +40,7 @@ dependencies = [
     "pre-commit>=4.0.1",
     "hydra-core>=1.3.2",
     "hydra_colorlog>=1.2.0",
-    "encourage>=0.1.19",
+    "encourage>=0.2.2",
     "pip-licenses>=5.0.0",
     "googletrans>=2.4.0",
     "datasets==2.16.0",
@@ -50,6 +50,8 @@ dependencies = [
     "img2table>=1.4.0",
     "Levenshtein>=0.26.1",
     "PyPDF2>=3.0.1",
+    "waybackpy>=3.0.6",
+    "beautifulsoup4>=4.13.3",
 ]
 
 

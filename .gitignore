@@ -29,6 +29,7 @@ __pycache__/
 *.log
 outputs/*
 mlruns/*
+multirun/*
 
 ## Data folder
 data/

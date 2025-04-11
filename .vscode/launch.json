@@ -5,7 +5,7 @@
             "name": "Start vLLM Docker Service",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/vllm.py",
+            "program": "${workspaceFolder}/start_vllm_server_as_process.py",
             "args": [
                 "model=llama_3_1"
             ],
@@ -34,7 +34,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/src/g4k/evaluation/retrieval_evaluation.py",
             "args": [
-                "model=llama_small",
+                "model=llama_3_1",
                 "template_name=./src/g4k/prompts/templates/llama3_finqa_doc.j2"
             ],
             "console": "integratedTerminal"

@@ -12,6 +12,7 @@ from typing import List, Tuple
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
+from bs4.element import Tag
 
 
 def load_html_content(file_path: str) -> str:
@@ -24,8 +25,18 @@ def parse_pdf_links(html_content: str) -> Tuple[List[str], List[str]]:
     """Parse PDF links and titles from the HTML content."""
     soup = BeautifulSoup(html_content, "html.parser")
     pdf_links = soup.find_all("a", href=lambda href: href and ".pdf" in href)
-    hrefs = [a.get("href") for a in pdf_links if a.get("href") is not None]
-    report_titles = [a.get("title") for a in pdf_links if a.get("title") is not None]
+    hrefs: List[str] = []
+    report_titles: List[str] = []
+
+    for a in pdf_links:
+        if isinstance(a, Tag):
+            href = a.get("href")
+            title = a.get("title")
+            if href is not None and isinstance(href, str):
+                hrefs.append(href)
+            if title is not None and isinstance(title, str):
+                report_titles.append(title)
+
     return hrefs, report_titles
 
 
