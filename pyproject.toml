@@ -43,7 +43,7 @@ dependencies = [
     "encourage>=0.2.2",
     "pip-licenses>=5.0.0",
     "googletrans>=2.4.0",
-    "datasets==2.16.0",
+    "datasets>=3.5.0",
     "mlflow>=2.17.2",
     "docling>=2.15.1",
     "gmft_pymupdf @ git+https://github.com/conjuncts/gmft_pymupdf.git",
