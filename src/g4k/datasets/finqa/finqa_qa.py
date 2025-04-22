@@ -19,7 +19,7 @@ class FinQADatasetSample(BaseModel):
     """FinQA dataset model."""
 
     id: str
-    question: str
+    question: Optional[str] = None
     answer: Optional[str] = None
     program_solution: Optional[str] = None
     pre_text: Optional[str] = None
@@ -85,7 +85,7 @@ class FinQADatasetCollection(DatasetCollectionInterface):
         for _, sample in enumerate(self.samples):
             meta_data = MetaData(
                 {
-                    "reference_answer": sample.answer,
+                    "reference_answer": sample.program_answer or "",
                     "id": sample.id,
                     "reference_document": Document(
                         id=uuid.UUID(sample.context_id),
