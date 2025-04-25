@@ -28,7 +28,7 @@ def main(cfg: Config) -> None:
     load_dotenv(".env")
     qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
     dataset = get_dataset_class(cfg.dataset.runner_name)
-    dataset_obj = dataset(qa_dataset, cfg.dataset.retrieval_instruction, cfg.dataset.meta_data_keys)
+    dataset_obj = dataset(qa_dataset, cfg.dataset.retrieval_query, cfg.dataset.meta_data_keys)
 
     litellm._logging._disable_debugging()
     mlflow.openai.autolog()
