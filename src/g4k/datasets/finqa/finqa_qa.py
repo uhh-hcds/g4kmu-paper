@@ -19,7 +19,7 @@ class FinQADatasetSample(BaseModel):
     """FinQA dataset model."""
 
     id: str
-    question: str
+    question: Optional[str] = None
     answer: Optional[str] = None
     program_solution: Optional[str] = None
     pre_text: Optional[str] = None
@@ -48,12 +48,12 @@ class FinQADatasetCollection(DatasetCollectionInterface):
     def __init__(
         self,
         df: pd.DataFrame,
-        retrieval_instruction: str = "",
+        retrieval_query: str = "",
         meta_data_keys: list[str] = [],
     ) -> None:
         """Initialize the dataset collection."""
         self.meta_data_keys = meta_data_keys
-        self.retrieval_instruction = retrieval_instruction
+        self.retrieval_query = retrieval_query
 
         # Create samples from DataFrame records
         self.samples = [FinQADatasetSample(**record) for record in df.to_dict(orient="records")]
@@ -85,7 +85,7 @@ class FinQADatasetCollection(DatasetCollectionInterface):
         for _, sample in enumerate(self.samples):
             meta_data = MetaData(
                 {
-                    "reference_answer": sample.answer,
+                    "reference_answer": sample.program_answer or "",
                     "id": sample.id,
                     "reference_document": Document(
                         id=uuid.UUID(sample.context_id),
@@ -118,13 +118,13 @@ class FinQADatasetCollection(DatasetCollectionInterface):
         template_name: str = "",
     ) -> ResponseWrapper:
         """Run the dataset."""
-        retrieval_instruction = self._generate_retrieval_queries()
+        retrieval_query = self._generate_retrieval_queries()
         responses_r1: ResponseWrapper = rag_method_instance.run(
             runner,
             sys_prompt["round1"],
             self.user_prompts,
             self.prompt_meta_data,
-            retrieval_instruction=retrieval_instruction,
+            retrieval_query=retrieval_query,
             template_name=template_name,
         )
         user_prompts = [response.response for response in responses_r1]
@@ -141,8 +141,8 @@ class FinQADatasetCollection(DatasetCollectionInterface):
     def _generate_retrieval_queries(self) -> list[str]:
         """Generate queries from samples."""
         queries = [f"{sample.company_name} : {sample.question}" for sample in self.samples]
-        if self.retrieval_instruction:
-            queries = [f"Instruct: {self.retrieval_instruction}\nQuery: {q}" for q in queries]
+        if self.retrieval_query:
+            queries = [f"Instruct: {self.retrieval_query}\nQuery: {q}" for q in queries]
         return queries
 
     def _add_meta_data(
@@ -171,10 +171,10 @@ class FinQADatasetFineTuned(FinQADatasetCollection):
         template_name: str = "",
     ) -> ResponseWrapper:
         """Run the dataset."""
-        retrieval_instruction = self._generate_retrieval_queries()
+        retrieval_query = self._generate_retrieval_queries()
         return rag_method_instance.run(
             runner,
             sys_prompt["round1"],
-            retrieval_instruction=retrieval_instruction,
+            retrieval_query=retrieval_query,
             template_name=template_name,
         )

@@ -1,4 +1,4 @@
-"""FinQA dataset model."""
+"""TatDQA dataset model."""
 
 import uuid
 from typing import Optional
@@ -7,7 +7,7 @@ import pandas as pd
 from encourage.llm import BatchInferenceRunner, ResponseWrapper
 from encourage.prompts.context import Document
 from encourage.prompts.meta_data import MetaData
-from encourage.rag import RAGMethod
+from encourage.rag import RAGMethodInterface
 from pydantic import BaseModel
 
 from g4k.datasets.base.dataset_interface import DatasetCollectionInterface
@@ -38,12 +38,12 @@ class TatQADatasetCollection(DatasetCollectionInterface):
     def __init__(
         self,
         df: pd.DataFrame,
-        retrieval_instruction: Optional[str] = "",
+        retrieval_query: Optional[str] = "",
         meta_data_keys: list[str] = [],
     ) -> None:
         """Initialize the dataset collection."""
         self.meta_data_keys = meta_data_keys
-        self.retrieval_instruction = retrieval_instruction
+        self.retrieval_query = retrieval_query
 
         # Create samples from DataFrame records
         self.samples = [TatQADatasetSample(**record) for record in df.to_dict(orient="records")]
@@ -102,25 +102,25 @@ class TatQADatasetCollection(DatasetCollectionInterface):
 
     def run(
         self,
-        rag_method_instance: RAGMethod,
+        rag_method_instance: RAGMethodInterface,
         runner: BatchInferenceRunner,
         sys_prompt: dict,
         template_name: str,
     ) -> list[ResponseWrapper]:
         """Run the dataset."""
-        retrieval_instruction = self._generate_retrieval_queries()
+        retrieval_query = self._generate_retrieval_queries()
         return rag_method_instance.run(  # type: ignore
             runner,
             sys_prompt["round1"],
             self.user_prompts,
             self.prompt_meta_data,
-            retrieval_instruction=retrieval_instruction,
+            retrieval_query=retrieval_query,
             template_name=template_name,
         )
 
     def _generate_retrieval_queries(self) -> list[str]:
         """Generate queries from dataset."""
         queries = [sample.question for sample in self.samples]
-        if self.retrieval_instruction:
-            queries = [f"Instruct: {self.retrieval_instruction}\nQuery: {q}" for q in queries]
+        if self.retrieval_query:
+            queries = [f"Instruct: {self.retrieval_query}\nQuery: {q}" for q in queries]
         return queries
