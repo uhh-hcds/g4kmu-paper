@@ -35,6 +35,7 @@ class Dataset:
     meta_data_keys: list[str] = field(default_factory=list)
     retrieval_instruction: str = ""
     template_name: str = ""
+    response_format: dict = field(default_factory=dict)
 
 
 @dataclass

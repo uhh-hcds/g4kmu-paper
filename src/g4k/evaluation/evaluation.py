@@ -23,7 +23,7 @@ def main(cfg: Config) -> None:
     """Main function for evaluation of QA results with MLflow tracking."""
     # Set MLflow tracking configuration
     mlflow.set_tracking_uri(cfg.mlflow.uri)
-    mlflow.set_experiment(experiment_name=cfg.mlflow.experiment_id)
+    mlflow.set_experiment(experiment_name=cfg.dataset.name)
 
     # Run the evaluation with MLflow tracking
     if mlflow.active_run().info.run_id if mlflow.active_run() else False:  # type: ignore

@@ -60,6 +60,10 @@ class TatQADatasetCollection(DatasetCollectionInterface):
         """Get the context collection."""
         return self.context_collection
 
+    def get_data_frame(self) -> pd.DataFrame:
+        """Get the DataFrame."""
+        return pd.DataFrame([sample.dict() for sample in self.samples])
+
     def create_context_ids(self) -> None:
         """Create context ID for each sample and adds them to the Pydantic model."""
         context_dict = {}

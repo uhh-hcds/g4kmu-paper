@@ -5,6 +5,7 @@ from enum import Enum
 from g4k.datasets.base.dataset_interface import DatasetCollectionInterface
 from g4k.datasets.finqa.finqa_qa import FinQADatasetCollection, FinQADatasetFineTuned
 from g4k.datasets.tatqa.tatdqa_qa import TatQADatasetCollection
+from g4k.datasets.vqa.vaq_qa import VAQDatasetCollection
 
 
 class Datasets(Enum):
@@ -13,6 +14,7 @@ class Datasets(Enum):
     FinQA = "G4KMU/finqa-german"
     TatQA = "G4KMU/flare-tatqa-german"
     FinQAFineTuned = "finqa-finetuned"
+    VAQA = "G4KMU/va_qa"
 
     def get_class(self) -> type[DatasetCollectionInterface]:
         """Get the class for the dataset method."""
@@ -20,6 +22,7 @@ class Datasets(Enum):
             Datasets.FinQA: FinQADatasetCollection,
             Datasets.TatQA: TatQADatasetCollection,
             Datasets.FinQAFineTuned: FinQADatasetFineTuned,
+            Datasets.VAQA: VAQDatasetCollection,
         }
 
         return method_classes[self]
