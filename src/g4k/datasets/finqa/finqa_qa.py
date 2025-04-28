@@ -48,15 +48,18 @@ class FinQADatasetCollection(DatasetCollectionInterface):
     def __init__(
         self,
         df: pd.DataFrame,
-        retrieval_instruction: str = "",
+        retrieval_query: str = "",
         meta_data_keys: list[str] = [],
     ) -> None:
         """Initialize the dataset collection."""
         self.meta_data_keys = meta_data_keys
-        self.retrieval_instruction = retrieval_instruction
+        self.retrieval_query = retrieval_query
 
         # Create samples from DataFrame records
-        self.samples = [FinQADatasetSample(**record) for record in df.to_dict(orient="records")]
+        self.samples = [
+            FinQADatasetSample(**{str(k): v for k, v in record.items()})
+            for record in df.to_dict(orient="records")
+        ]
 
         # Create context IDs for each sample
         self.create_context_ids()
@@ -69,6 +72,10 @@ class FinQADatasetCollection(DatasetCollectionInterface):
     def get_context_collection(self) -> list[Document]:
         """Get the context collection."""
         return self.context_collection
+
+    def get_data_frame(self) -> pd.DataFrame:
+        """Get the DataFrame."""
+        return pd.DataFrame([sample.dict() for sample in self.samples])
 
     def create_context_ids(self) -> None:
         """Create context ID for each sample and update both samples and qa_dataset."""
@@ -88,8 +95,8 @@ class FinQADatasetCollection(DatasetCollectionInterface):
                     "reference_answer": sample.program_answer or "",
                     "id": sample.id,
                     "reference_document": Document(
-                        id=uuid.UUID(sample.context_id),
-                        content=sample.context,
+                        id=uuid.UUID(sample.context_id) if sample.context_id else uuid.uuid4(),
+                        content=sample.context or "",
                     ),
                 }
             )
@@ -101,8 +108,10 @@ class FinQADatasetCollection(DatasetCollectionInterface):
         context_collection = []
         for sample in self.samples:
             context = Document(
-                id=sample.context_id,
-                content=sample.context,
+                id=uuid.UUID(sample.context_id)
+                if isinstance(sample.context_id, str)
+                else sample.context_id or uuid.uuid4(),
+                content=sample.context or "",
                 meta_data=MetaData(
                     {key: getattr(sample, key, None) for key in self.meta_data_keys}
                 ),
@@ -116,16 +125,17 @@ class FinQADatasetCollection(DatasetCollectionInterface):
         runner: BatchInferenceRunner,
         sys_prompt: dict,
         template_name: str = "",
+        response_format: type[BaseModel] | str | None = None,
     ) -> ResponseWrapper:
         """Run the dataset."""
-        retrieval_instruction = self._generate_retrieval_queries()
+        retrieval_query = self._generate_retrieval_queries()
         responses_r1: ResponseWrapper = rag_method_instance.run(
             runner,
             sys_prompt["round1"],
             self.user_prompts,
             self.prompt_meta_data,
-            retrieval_instruction=retrieval_instruction,
-            template_name=template_name,
+            retrieval_queries=retrieval_query,
+            response_format=response_format,
         )
         user_prompts = [response.response for response in responses_r1]
         prompt_collection = PromptCollection.create_prompts(
@@ -135,24 +145,24 @@ class FinQADatasetCollection(DatasetCollectionInterface):
             self.prompt_meta_data,
             template_name=template_name,
         )
-        responses_r2: list[ResponseWrapper] = runner.run(prompt_collection)
+        responses_r2: ResponseWrapper = runner.run(prompt_collection)
         return self._add_meta_data(responses_r1, responses_r2)
 
     def _generate_retrieval_queries(self) -> list[str]:
         """Generate queries from samples."""
         queries = [f"{sample.company_name} : {sample.question}" for sample in self.samples]
-        if self.retrieval_instruction:
-            queries = [f"Instruct: {self.retrieval_instruction}\nQuery: {q}" for q in queries]
+        if self.retrieval_query:
+            queries = [f"Instruct: {self.retrieval_query}\nQuery: {q}" for q in queries]
         return queries
 
     def _add_meta_data(
-        self, responses: list[ResponseWrapper], responses_2: list[ResponseWrapper]
-    ) -> list[ResponseWrapper]:
+        self, responses: ResponseWrapper, responses_2: ResponseWrapper
+    ) -> ResponseWrapper:
         """Add metadata to responses."""
         for response, response2, sample in zip(responses, responses_2, self.samples):
             response.meta_data["original_response"] = response.response
             response.meta_data["round2_sys_prompt"] = response2.sys_prompt
-            response.meta_data["program_solution"] = sample.program_solution
+            response.meta_data["program_solution"] = sample.program_solution or ""
             extracted_response = response2.response.strip("\n")
             response.meta_data["extracted_response"] = extracted_response
             table = sample.table if sample.table else ""
@@ -169,12 +179,13 @@ class FinQADatasetFineTuned(FinQADatasetCollection):
         runner: BatchInferenceRunner,
         sys_prompt: dict,
         template_name: str = "",
+        response_format: type[BaseModel] | str | None = None,
     ) -> ResponseWrapper:
         """Run the dataset."""
-        retrieval_instruction = self._generate_retrieval_queries()
+        retrieval_query = self._generate_retrieval_queries()
         return rag_method_instance.run(
             runner,
             sys_prompt["round1"],
-            retrieval_instruction=retrieval_instruction,
-            template_name=template_name,
+            retrieval_queries=retrieval_query,
+            response_format=response_format,
         )
