@@ -19,6 +19,10 @@ metrics:
   - MeanReciprocalRank
   - RecallAtK:
       k: 1
+  - RecallAtK:
+      k: 3
+  - RecallAtK:
+      k: 5
   - ROUGE:
       rouge_type: rouge1
   - GeneratedAnswerLength
