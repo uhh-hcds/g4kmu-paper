@@ -6,7 +6,8 @@ import pandas as pd
 from encourage.llm import BatchInferenceRunner, ResponseWrapper
 from encourage.prompts.context import Document
 from encourage.prompts.meta_data import MetaData
-from encourage.rag import RAGMethod
+from encourage.rag import RAGMethodInterface
+from pydantic import BaseModel
 
 
 class DatasetCollectionInterface(ABC):
@@ -29,6 +30,11 @@ class DatasetCollectionInterface(ABC):
         pass
 
     @abstractmethod
+    def get_data_frame(self) -> pd.DataFrame:
+        """Get the DataFrame."""
+        pass
+
+    @abstractmethod
     def create_context_ids(self) -> None:
         """Create context ID for each sample and adds them to the Pydantic model."""
         pass
@@ -46,10 +52,11 @@ class DatasetCollectionInterface(ABC):
     @abstractmethod
     def run(
         self,
-        rag_method_instance: RAGMethod,
+        rag_method_instance: RAGMethodInterface,
         runner: BatchInferenceRunner,
         sys_prompt: dict,
         template_name: str,
+        response_format: type[BaseModel] | str | None = None,
     ) -> ResponseWrapper:
         """Run the dataset."""
         pass

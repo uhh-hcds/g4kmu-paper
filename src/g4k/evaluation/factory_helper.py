@@ -1,12 +1,16 @@
 """Helper functions for the evaluation factory."""
 
+from typing import Any, Dict, Optional, Tuple
+
 from encourage.llm import BatchInferenceRunner
 from encourage.metrics import METRIC_REGISTRY, get_metric_from_registry
 from encourage.rag import RAGMethod, RAGMethodInterface
 from omegaconf import DictConfig, OmegaConf
+from pydantic import BaseModel, create_model
 
 from g4k.datasets.base.dataset_enum import Datasets
 from g4k.datasets.base.dataset_interface import DatasetCollectionInterface
+from g4k.evaluation.config import Config
 
 
 def get_rag_method_class(method_name: str) -> type[RAGMethodInterface]:
@@ -49,3 +53,14 @@ def load_metrics(
 
         metrics.append(metric)
     return metrics
+
+
+def get_response_format(cfg: Config) -> Optional[type[BaseModel]]:
+    """Get the response model from the config."""
+    if not hasattr(cfg, "dataset") or not hasattr(cfg.dataset, "response_format"):
+        return None
+    fields: Dict[str, Tuple[Any, Any]] = {
+        k: (eval(v) if isinstance(v, str) else v, ...)
+        for k, v in cfg.dataset.response_format.items()
+    }
+    return create_model("ResponseModel", **fields)  # type: ignore
