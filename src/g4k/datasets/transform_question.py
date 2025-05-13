@@ -54,12 +54,12 @@ Explanation:
 """
 
 
-def main():
+def main() -> None:
     """Main function to run the transformation process."""
     sys_prompt = create_system_prompt()
 
     # Load dataset
-    df: pd.DataFrame = load_dataset("G4KMU/tat-dqa", split="train+test+dev").to_pandas()
+    df = load_dataset("G4KMU/tat-dqa", split="train+test+dev").to_pandas()
 
     context_collection = []
     for _, row in df.iterrows():

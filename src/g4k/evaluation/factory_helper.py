@@ -63,4 +63,4 @@ def get_response_format(cfg: Config) -> Optional[type[BaseModel]]:
         k: (eval(v) if isinstance(v, str) else v, ...)
         for k, v in cfg.dataset.response_format.items()
     }
-    return create_model("ResponseModel", **fields)
+    return create_model("ResponseModel", **fields)  # type: ignore

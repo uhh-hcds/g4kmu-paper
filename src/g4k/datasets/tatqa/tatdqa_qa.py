@@ -113,10 +113,10 @@ class TatQADatasetCollection(DatasetCollectionInterface):
         sys_prompt: dict,
         template_name: str,
         response_format: type[BaseModel] | str | None = None,
-    ) -> list[ResponseWrapper]:
+    ) -> ResponseWrapper:
         """Run the dataset."""
         retrieval_query = self._generate_retrieval_queries()
-        responses = rag_method_instance.run(  # type: ignore
+        responses = rag_method_instance.run(
             runner,
             sys_prompt["round1"],
             self.user_prompts,
