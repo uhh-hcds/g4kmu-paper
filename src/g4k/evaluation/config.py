@@ -35,6 +35,7 @@ class Dataset:
     meta_data_keys: list[str] = field(default_factory=list)
     retrieval_query: str = ""
     template_name: str = ""
+    response_format: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -74,6 +75,5 @@ class Config:
     vector_db: VectorDB
     rag: RAGConfig
     metrics: list[Union[str, dict[str, dict[str, str]]]]
-    output_folder: str
     vllm_port: int
     base_url: str
