@@ -4,7 +4,7 @@ hydra:
     dir: outputs/${now:%y-%m-%d_%H:%M}_${model.model_name_short}
 
 defaults:
-  - model: llama_3_1
+  - model: llama_3_3
   - dataset: finqa
   - mlflow: finqa
   - vector_db: chroma
@@ -13,8 +13,7 @@ defaults:
 
 metrics:
   - F1
-  - BLEU:
-      n_grams: 1
+  - DROP_F1
   - NumberMatch
   - MeanReciprocalRank
   - RecallAtK:
@@ -31,6 +30,5 @@ metrics:
   - GLEU
   - ExactMatch
 
-output_folder: outputs/${now:%y-%m-%d_%H:%M}_${model.model_name_short}
 base_url: http://localhost:${vllm_port}/v1/
 vllm_port: 18123

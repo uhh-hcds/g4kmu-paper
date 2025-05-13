@@ -7,7 +7,6 @@ from encourage.llm import BatchInferenceRunner, ResponseWrapper
 from encourage.prompts.context import Document
 from encourage.prompts.meta_data import MetaData
 from encourage.rag import RAGMethodInterface
-from pydantic import BaseModel
 
 
 class DatasetCollectionInterface(ABC):
@@ -56,7 +55,6 @@ class DatasetCollectionInterface(ABC):
         runner: BatchInferenceRunner,
         sys_prompt: dict,
         template_name: str,
-        response_format: type[BaseModel] | str | None = None,
     ) -> ResponseWrapper:
         """Run the dataset."""
         pass

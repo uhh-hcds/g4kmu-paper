@@ -75,6 +75,5 @@ class Config:
     vector_db: VectorDB
     rag: RAGConfig
     metrics: list[Union[str, dict[str, dict[str, str]]]]
-    output_folder: str
     vllm_port: int
     base_url: str

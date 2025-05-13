@@ -1,5 +1,6 @@
 """VAQ dataset model for Visual Question Answering."""
 
+import json
 import uuid
 from typing import Any, List, Optional
 
@@ -90,10 +91,13 @@ class VAQDatasetCollection(DatasetCollectionInterface):
         return self.df.drop(columns=["tables", "annotations", "html_source"])
 
     def create_context_ids(self) -> None:
-        """Create context ID for each sample."""
+        """Create context ID for each sample and update both samples and qa_dataset."""
+        # Create mapping of unique contexts to UUIDs
+        context_dict = {}
         for sample in self.samples:
-            # For visual QA, we use a combination of the file_path and table_id
-            sample.context_id = str(uuid.uuid4())
+            if sample.context not in context_dict:
+                context_dict[sample.context] = str(uuid.uuid4())
+            sample.context_id = context_dict[sample.context]
 
     def create_prompt_meta_data(self) -> List[MetaData]:
         """Create metadata from samples."""
@@ -162,7 +166,7 @@ class VAQDatasetCollection(DatasetCollectionInterface):
 
         """
         retrieval_query = self._generate_retrieval_queries()
-        return rag_method_instance.run(
+        responses = rag_method_instance.run(
             runner,
             sys_prompt["round1"],
             self.user_prompts,
@@ -170,6 +174,24 @@ class VAQDatasetCollection(DatasetCollectionInterface):
             retrieval_queries=retrieval_query,
             response_format=response_format,
         )
+        return self.post_response_processing(responses)
+
+    def post_response_processing(
+        self,
+        responses: ResponseWrapper,
+    ) -> ResponseWrapper:
+        """Post-process the response."""
+        for response in responses.response_data:
+            try:
+                json_response = json.loads(response.response)
+                response.response = json_response["computed_formula"]
+                response.meta_data["reasoning_steps"] = json_response["reasoning_steps"]
+                response.meta_data["final_formula"] = json_response["final_formula"]
+            except json.JSONDecodeError as e:
+                print(f"Error decoding JSON: {e}")
+                print(f"Response: {response.response}")
+                response.response = ""
+        return responses
 
     def _generate_retrieval_queries(self) -> list[str]:
         """Generate queries from samples."""

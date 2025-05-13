@@ -20,7 +20,7 @@ def extract_answer_finqa(response_text: str, table: str) -> str:
         parser = FinQAParser(table)
         program_answer = parser.parse(response_text)
     except (TypeError, ValueError, ZeroDivisionError) as e:
-        print(e)
+        print(f"Error parsing response: {e}")
         program_answer = "None"
     return program_answer
 

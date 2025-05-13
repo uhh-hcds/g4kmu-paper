@@ -39,7 +39,7 @@ def evaluation(cfg: Config) -> None:
     mlflow.log_params(flat_config)
 
     with mlflow.start_span(name="loading_results"):
-        results_path = Path(cfg.output_folder)
+        results_path = Path(hydra.core.hydra_config.HydraConfig.get().runtime.output_dir)
         if not results_path.exists() or not results_path.is_dir():
             raise ValueError(f"Results folder not found: {results_path}")
 
@@ -63,9 +63,9 @@ def evaluation(cfg: Config) -> None:
 
         mlflow.log_metric(metric.name, result.score)
 
-    FileManager(cfg.output_folder + "/metrics_log.json").dump_json(
-        metrics_log, pydantic_encoder=True
-    )
+    FileManager(
+        hydra.core.hydra_config.HydraConfig.get().runtime.output_dir + "/metrics_log.json"
+    ).dump_json(metrics_log, pydantic_encoder=True)
 
 
 if __name__ == "__main__":

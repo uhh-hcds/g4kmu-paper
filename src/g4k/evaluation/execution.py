@@ -78,12 +78,18 @@ def main(cfg: Config) -> None:
             )
 
         json_dump = [response.to_dict() for response in responses.response_data]
-        FileManager(cfg.output_folder + "/inference_log.json").dump_json(json_dump)
+        FileManager(
+            hydra.core.hydra_config.HydraConfig.get().runtime.output_dir + "/inference_log.json"
+        ).dump_json(json_dump)
         json_dump = [flatten_dict(response.to_dict()) for response in responses.response_data]
 
         active_run = mlflow.active_run()
         run_name = active_run.info.run_name if active_run else "responses"
-        mlflow.log_table(data=pd.DataFrame(json_dump), artifact_file=f"{run_name}.json")
+
+        try:
+            mlflow.log_table(data=pd.DataFrame(json_dump), artifact_file=f"{run_name}.json")
+        except Exception as e:
+            print(f"Failed to log table to MLflow: {e}")
 
         # Evaluate the retrieval
         evaluation(cfg)

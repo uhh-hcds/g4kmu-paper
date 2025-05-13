@@ -1,5 +1,6 @@
 """TatDQA dataset model."""
 
+import json
 import uuid
 from typing import Optional
 
@@ -17,16 +18,17 @@ class TatQADatasetSample(BaseModel):
     """TatQA dataset model."""
 
     id: str
-    query: str
-    answer: str
-    text: Optional[str] = None
     question: str
-    sys_prompt: Optional[str] = None
-    context: Optional[str] = None
-    question_de: Optional[str] = None
-    context_de: Optional[str] = None
-    answer_de: Optional[str] = None
+    answer: str
+    program_answer: str
+    answer_type: str
+    derivation: str
+    page_numbers: Optional[int] = None
     context_id: Optional[str] = None
+    context: Optional[str] = None
+    company_name: Optional[str] = None
+    company_sector: Optional[str] = None
+    report_year: Optional[str] = None
 
 
 class TatQADatasetCollection(DatasetCollectionInterface):
@@ -78,7 +80,7 @@ class TatQADatasetCollection(DatasetCollectionInterface):
         for _, sample in enumerate(self.samples):
             meta_data = MetaData(
                 {
-                    "reference_answer": sample.answer,
+                    "reference_answer": sample.program_answer,
                     "id": sample.id,
                     "reference_document": Document(
                         id=uuid.UUID(sample.context_id),
@@ -110,17 +112,36 @@ class TatQADatasetCollection(DatasetCollectionInterface):
         runner: BatchInferenceRunner,
         sys_prompt: dict,
         template_name: str,
+        response_format: type[BaseModel] | str | None = None,
     ) -> list[ResponseWrapper]:
         """Run the dataset."""
         retrieval_query = self._generate_retrieval_queries()
-        return rag_method_instance.run(  # type: ignore
+        responses = rag_method_instance.run(  # type: ignore
             runner,
             sys_prompt["round1"],
             self.user_prompts,
             self.prompt_meta_data,
-            retrieval_query=retrieval_query,
-            template_name=template_name,
+            retrieval_queries=retrieval_query,
+            response_format=response_format,
         )
+        return self.post_response_processing(responses)
+
+    def post_response_processing(
+        self,
+        responses: ResponseWrapper,
+    ) -> ResponseWrapper:
+        """Post-process the response."""
+        for response in responses.response_data:
+            try:
+                json_response = json.loads(response.response)
+                response.response = json_response["computed_formula"]
+                response.meta_data["reasoning_steps"] = json_response["reasoning_steps"]
+                response.meta_data["final_formula"] = json_response["final_formula"]
+            except json.JSONDecodeError as e:
+                print(f"Error decoding JSON: {e}")
+                print(f"Response: {response.response}")
+                response.response = ""
+        return responses
 
     def _generate_retrieval_queries(self) -> list[str]:
         """Generate queries from dataset."""
