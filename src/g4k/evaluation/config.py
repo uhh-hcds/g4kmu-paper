@@ -35,6 +35,7 @@ class Dataset:
     meta_data_keys: list[str] = field(default_factory=list)
     retrieval_query: str = ""
     template_name: str = ""
+    document_percentage: float = 1.0
     response_format: dict = field(default_factory=dict)
 
 
@@ -63,6 +64,8 @@ class RAGConfig:
     prompt: str | None = None
     retrieval_only: bool = False
     template_name: str = ""
+    model: str = ""
+    vllm_port: int = 18123
 
 
 @dataclass

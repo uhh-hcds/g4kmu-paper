@@ -5,3 +5,5 @@ prompt: |
   The goal is to produce a text that matches the type of content found in financial documents containing both text and tables, to aid dense retrieval.
 retrieval_only: False
 template_name: ./src/g4k/prompts/templates/llama3_finqa_doc.j2
+model: "kosbu/Llama-3.3-70B-Instruct-AWQ"
+vllm_port: 18124

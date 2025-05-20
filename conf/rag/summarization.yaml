@@ -6,3 +6,5 @@ prompt: |
   When you receive the context text from the user, ONLY output the summarized text WITHOUT any extra reasoning or prefix / postfix text.
 retrieval_only: False
 template_name: ./src/g4k/prompts/templates/llama3_finqa_doc.j2
+model: "kosbu/Llama-3.3-70B-Instruct-AWQ"
+vllm_port: 18125
