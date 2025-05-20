@@ -18,6 +18,7 @@ retrieval_query: "Given a question about a company, retrieve relevant passages t
 tool_name: ""
 sys_prompt_path: ./src/g4k/prompts/sys_prompts/finqa_new.yaml
 template_name: ./src/g4k/prompts/templates/llama3_finqa_doc.j2
+document_percentage: 1
 response_format:
   reasoning_steps: list[str]
   final_formula: str

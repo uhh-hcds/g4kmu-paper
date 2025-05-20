@@ -13,7 +13,7 @@ defaults:
 
 metrics:
   - F1
-  - DROP_F1
+  # - DROP_F1
   - NumberMatch
   - MeanReciprocalRank
   - RecallAtK:

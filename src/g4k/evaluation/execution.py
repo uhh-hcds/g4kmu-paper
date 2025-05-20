@@ -1,5 +1,6 @@
 """Module for evaluation of QA datasets."""
 
+import logging
 from pathlib import Path
 
 import hydra
@@ -24,15 +25,14 @@ from g4k.utils import flatten_dict
 
 config_path = str((Path(__file__).parents[3] / "conf").resolve())
 
+logger = logging.getLogger(__name__)
+
 
 @hydra.main(version_base=None, config_path=config_path, config_name="defaults")
 def main(cfg: Config) -> None:
     """Main function for evaluation of QA datasets."""
     # Load dataset from Huggingface
     load_dotenv(".env")
-    qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
-    dataset = get_dataset_class(cfg.dataset.runner_name)
-    dataset_obj = dataset(qa_dataset, cfg.dataset.retrieval_query, cfg.dataset.meta_data_keys)
 
     litellm._logging._disable_debugging()
     mlflow.openai.autolog()
@@ -49,14 +49,38 @@ def main(cfg: Config) -> None:
     mlflow.set_experiment(experiment_name=cfg.dataset.name)
 
     with mlflow.start_run():
+        qa_dataset = load_dataset(cfg.dataset.name, split=cfg.dataset.split).to_pandas()
+        dataset = get_dataset_class(cfg.dataset.runner_name)
+        dataset_obj = dataset(
+            qa_dataset,
+            cfg.dataset.retrieval_query,
+            cfg.dataset.meta_data_keys,
+            cfg.dataset.document_percentage,
+        )
+
         mlflow.log_params(flatten_dict(cfg))
-        mlflow.log_params({"dataset_size": len(qa_dataset)})
+        mlflow.log_params({"dataset_size": len(dataset_obj.get_data_frame())})
         mlflow.log_input(
             mlflow.data.pandas_dataset.from_pandas(
                 dataset_obj.get_data_frame(), name=cfg.dataset.name
             ),
             context="inference",
         )
+
+        intern_runner = runner
+        if cfg.rag.method in ["Hyde", "Summarization", "SummarizationContextRAG"]:
+            intern_runner = BatchInferenceRunner(
+                sampling_params,
+                cfg.rag.model,
+                base_url=f"http://localhost:{cfg.rag.vllm_port}/v1/",
+            )
+            logger.info(
+                f"""
+                Using the following model for {cfg.rag.method}: {cfg.rag.model}
+                on port {cfg.rag.vllm_port}
+                """
+            )
+
         with mlflow.start_span(name="root"):
             rag_method = get_rag_method_class(cfg.rag.method)
             rag_method_instance = rag_method(
@@ -65,7 +89,7 @@ def main(cfg: Config) -> None:
                 embedding_function=cfg.vector_db.embedding_function,
                 top_k=cfg.vector_db.top_k,
                 retrieval_only=cfg.rag.retrieval_only,
-                runner=runner,
+                runner=intern_runner,
                 additional_prompt=cfg.rag.prompt or "",
                 template_name=cfg.rag.template_name,
             )
