@@ -43,6 +43,7 @@ docker/qdrant/qdrant_store
 # Accept .env 
 # !.env
 !.env.secret.example
+!annotations/data
 
 ## Test Notebooks & Python files
 test*.ipynb
