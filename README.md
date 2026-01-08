@@ -1,4 +1,4 @@
-## T$^2$-RAGBench
+## T²-RAGBench
 
 T²-RAGBench is a realistic and rigorous benchmark for evaluating Retrieval-Augmented Generation (RAG) systems on financial documents combining text and tables **(over 12k Downloaded on Huggingface)**.
 It contains 23,088 question-context-answer triples from 7,318 real-world financial reports, focusing on numerical reasoning and retrieval robustness.
@@ -17,7 +17,7 @@ The benchmark comprises four subsets derived from financial datasets:
 
 ---
 
-You can find more details about the benchmark in our [Paper](https://arxiv.org/abs/2305.10417), [Website](https://ragbench.github.io/), and on the dataset on [Huggingface](https://huggingface.co/datasets/ragbench/T2-RAGBench).
+You can find more details about the benchmark in our [Paper](https://arxiv.org/abs/2506.12071), [Website](https://t2ragbench.demo.hcds.uni-hamburg.de/), and on the dataset on [Huggingface](https://huggingface.co/datasets/G4KMU/t2-ragbench).
 
 
 For more details on the benchmark, please refer to our paper, code or write us an email at t2ragbench@gmail.com.
