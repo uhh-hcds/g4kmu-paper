@@ -21,3 +21,8 @@ You can find more details about the benchmark in our [Paper](https://arxiv.org/a
 
 
 For more details on the benchmark, please refer to our paper, code or write us an email at t2ragbench@gmail.com.
+
+---
+### License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
